@@ -2,6 +2,24 @@
   <v-container>
     <h1 class="display-1 mb-2">HörGut</h1>
 
+    <v-card
+      outlined
+      hover
+      href="https://admin.bayciv.de/wp-content/uploads/2026/10/HoerGut-Register-01-15_fuer-BayCIV.pdf"
+      target="_blank"
+      rel="noopener noreferrer"
+      max-width="500"
+      class="d-flex align-center px-4 py-2 my-4"
+    >
+      <v-avatar color="primary" size="48" aria-hidden="true">
+        <v-icon color="white">mdi-file-pdf-box</v-icon>
+      </v-avatar>
+      <v-card-text class="px-4 py-2">
+        <div class="subtitle-1 font-weight-bold">Autoren- und Inhaltsregister</div>
+      </v-card-text>
+      <v-icon color="primary" aria-hidden="true">mdi-open-in-new</v-icon>
+    </v-card>
+
     <LoadingSkeleton type="magazines" v-if="isLoading" />
     <LoadingError v-if="loadingError" :height="500" @retryAgain="getMagazines()" />
 

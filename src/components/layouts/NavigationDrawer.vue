@@ -99,6 +99,10 @@ export default {
               to: "/foerderer"
             },
             {
+              title: "Neutralität",
+              to: "/neutralitaet"
+            },
+            {
               title: "Satzung",
               to: "/satzung"
             },
