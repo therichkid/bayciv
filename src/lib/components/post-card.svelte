@@ -15,11 +15,11 @@
 	let groupNames = $derived(getGroupNames(post._embedded?.['wp:term']));
 </script>
 
-<a href={resolve(`news/${post.slug}`)}>
+<a href={resolve(`news/${post.slug}`)} class="min-w-0 wrap-anywhere">
 	<Card.Root class="h-full p-0 transition duration-300 hover:scale-[1.02] hover:shadow-lg">
-		<div class="relative h-48 w-full overflow-hidden rounded-t-lg">
+		<div class="relative h-40 w-full overflow-hidden rounded-t-lg sm:h-48">
 			{#if groupNames.length > 0}
-				<div class="absolute top-3 left-3 flex flex-wrap gap-1">
+				<div class="absolute inset-x-3 top-3 flex flex-wrap gap-1">
 					{#each groupNames as groupName, i (i)}
 						<span
 							class="rounded-full bg-primary/90 px-3 py-1 text-xs font-medium text-primary-foreground shadow-sm backdrop-blur-sm"

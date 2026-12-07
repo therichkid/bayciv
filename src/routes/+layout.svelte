@@ -23,7 +23,7 @@
 		<Navigation />
 	</header>
 
-	<main class="flex flex-1 justify-center px-12 py-6">
+	<main class="flex flex-1 justify-center px-4 py-6 sm:px-8 lg:px-12">
 		{@render children()}
 	</main>
 

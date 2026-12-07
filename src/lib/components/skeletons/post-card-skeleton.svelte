@@ -3,8 +3,8 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 </script>
 
-<Card.Root class="h-full p-0">
-	<div class="h-40 w-75 rounded-t-lg">
+<Card.Root class="h-full min-w-0 p-0">
+	<div class="h-40 w-full rounded-t-lg sm:h-48">
 		<Skeleton class="h-full w-full rounded-none" />
 	</div>
 
