@@ -82,27 +82,17 @@
 		});
 	});
 
+	let timeline = $state<HTMLDivElement>();
 	const timelineDayElements = new SvelteMap<string, HTMLLIElement>();
-
-	const focusTimelineDay = (day: string) => {
-		const element = timelineDayElements.get(day);
-
-		if (!element) {
-			return;
-		}
-
-		element.scrollIntoView({ block: 'start', behavior: 'smooth' });
-		element.focus({ preventScroll: true });
-	};
 
 	$effect(() => {
 		const day = value?.toString();
+		const element = day && timelineDayElements.get(day);
+		const list = timeline;
+		if (!element || !list) return;
 
-		if (!day || !eventsPerDay.has(day)) {
-			return;
-		}
-
-		focusTimelineDay(day);
+		const frame = requestAnimationFrame(() => list.scrollTo({ top: element.offsetTop - 12 }));
+		return () => cancelAnimationFrame(frame);
 	});
 
 	let expandedEventId = $state<string | undefined>(undefined);
@@ -126,25 +116,27 @@
 	});
 </script>
 
-<div class="flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start">
-	<div class="w-fit shrink-0 grow lg:grow-0">
+<div
+	class="flex h-[calc(100dvh-6.5rem)] min-h-96 w-full flex-col gap-4 lg:h-[calc(100dvh-15.25rem)] lg:min-h-72 lg:flex-row lg:gap-6"
+>
+	<div class="shrink-0 self-center lg:self-start">
 		<Calendar
 			type="single"
 			bind:value
 			bind:placeholder
-			class="rounded-lg border [--cell-size:--spacing(16)] md:[--cell-size:--spacing(18)]"
+			class="rounded-lg border [--cell-size:--spacing(8)] md:[--cell-size:--spacing(9)] lg:[--cell-size:clamp(2rem,6dvh,4rem)]"
 			captionLayout="label"
 			locale="de"
 		>
 			{#snippet day({ day, outsideMonth })}
 				<CalendarDay
-					class="flex flex-col items-center justify-start p-2 data-selected:bg-primary/10! data-selected:text-primary! data-selected:ring-2 data-selected:ring-primary"
+					class="flex flex-col items-center data-selected:bg-primary/10! data-selected:text-primary! data-selected:ring-2 data-selected:ring-primary"
 				>
 					{day.day}
 
 					{#if !outsideMonth && eventsPerDay.has(day.toString())}
-						<span class="mt-1 rounded-full bg-primary/20 px-2 py-0.5 text-xs text-primary">
-							{eventsPerDay.get(day.toString())?.length} Events
+						<span class="rounded-full bg-primary/20 px-1 text-[0.625rem] text-primary lg:px-2 lg:text-xs">
+							{eventsPerDay.get(day.toString())?.length}<span class="sr-only lg:not-sr-only"> Termine</span>
 						</span>
 					{/if}
 				</CalendarDay>
@@ -152,9 +144,9 @@
 		</Calendar>
 	</div>
 
-	<aside class="w-full grow">
-		<div class="border-b py-5">
-			<h1 class="mb-5 text-lg font-semibold">Veranstaltungen</h1>
+	<aside class="flex min-h-0 min-w-0 flex-1 flex-col">
+		<div class="shrink-0 border-b pb-3 lg:py-5">
+			<h1 id="event-list-heading" class="mb-2 text-lg font-semibold">Veranstaltungen</h1>
 			<p class="text-xs text-muted-foreground">
 				{events.length} Veranstaltungen im {new Date(data.from.year, data.from.month - 1, 1).toLocaleString('de', {
 					month: 'long',
@@ -163,10 +155,15 @@
 			</p>
 		</div>
 
-		<div class="max-h-[70vh] w-full overflow-auto pt-5">
+		<div
+			bind:this={timeline}
+			aria-labelledby="event-list-heading"
+			role="region"
+			class="relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain py-3"
+		>
 			<ol class="space-y-10">
 				{#each eventsPerDay.entries() as [day, events] (day)}
-					<li tabindex="-1" bind:this={() => timelineDayElements.get(day), (v) => timelineDayElements.set(day, v)}>
+					<li bind:this={() => timelineDayElements.get(day), (v) => timelineDayElements.set(day, v)}>
 						<div class="flex items-center justify-between">
 							<div>
 								<span class="text-3xl font-bold tracking-tight text-primary">
