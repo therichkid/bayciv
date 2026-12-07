@@ -3,10 +3,10 @@
 	import InstagramIcon from '#lib/components/images/instagram-icon.svelte';
 	import * as NavigationMenu from '#lib/components/ui/navigation-menu/index.js';
 	import { navigationMenuTriggerStyle } from '#lib/components/ui/navigation-menu/navigation-menu-trigger.svelte';
-	import { footerNavigation } from '#lib/navigation.js';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { Mail, MapPin, Phone } from '@lucide/svelte';
+	import { Mail, MapPin, Phone, UserShield } from '@lucide/svelte';
+	import { footerNavigation, getNavigationLinkState } from './navigation/navigation.js';
 	import { Separator } from './ui/separator';
 
 	const currentYear = new Date().getFullYear();
@@ -58,34 +58,39 @@
 	<div class="mb-8 flex flex-col items-center gap-4">
 		<NavigationMenu.Root>
 			<NavigationMenu.List>
-				{#each footerNavigation as item, i (i)}
-					{@const isInternalLink = item.href?.startsWith('/') ?? false}
-					{@const href = isInternalLink ? resolve(item.href!.slice(1)) : item.href}
-					{@const isActive = href && page.url.pathname.startsWith(href)}
+				{#each footerNavigation as item (item.path)}
+					{@const href = resolve(item.path)}
+					{@const { current, active } = getNavigationLinkState(href, page.url)}
 
 					<NavigationMenu.Item>
-						<NavigationMenu.Link active={isActive}>
+						<NavigationMenu.Link {active}>
 							{#snippet child()}
 								<a
 									{href}
-									target={!isInternalLink ? '_blank' : undefined}
-									rel={!isInternalLink ? 'noopener noreferrer' : undefined}
-									aria-current={isActive ? 'page' : undefined}
-									class={navigationMenuTriggerStyle({ class: isActive ? 'bg-accent text-accent-foreground' : '' })}
+									aria-current={current ? 'page' : undefined}
+									class={navigationMenuTriggerStyle({ class: active ? 'bg-accent text-accent-foreground' : '' })}
 								>
-									<span class="flex cursor-pointer items-center gap-2">
-										{#if item.icon}
-											<svelte:component this={item.icon} size={18} />
-										{/if}
-										{#if item.title}
-											{item.title}
-										{/if}
-									</span>
+									{item.title}
 								</a>
 							{/snippet}
 						</NavigationMenu.Link>
 					</NavigationMenu.Item>
 				{/each}
+				<NavigationMenu.Item>
+					<NavigationMenu.Link>
+						{#snippet child()}
+							<a
+								href="https://admin.bayciv.de/wp-admin/"
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label="WordPress-Administration"
+								class={navigationMenuTriggerStyle()}
+							>
+								<UserShield size={18} aria-hidden="true" />
+							</a>
+						{/snippet}
+					</NavigationMenu.Link>
+				</NavigationMenu.Item>
 			</NavigationMenu.List>
 		</NavigationMenu.Root>
 

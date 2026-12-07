@@ -1,21 +1,56 @@
-import { Ear, Info, Newspaper, UserPlus, Users, UserShield } from '@lucide/svelte';
+import { Ear, House, Info, Newspaper, UserPlus, Users } from '@lucide/svelte';
 import type { Component } from 'svelte';
+
+type NavigationViewport = 'desktop' | 'mobile';
 
 export interface NavigationItem {
 	title: string;
-	href?: `/${string}` | `https://${string}`;
+	path?: string;
 	description?: string;
 	icon?: Component;
+	viewport?: NavigationViewport;
 	children?: NavigationItem[];
 }
 
 export type Navigation = NavigationItem[];
 
-export const mainNavigation: Navigation = [
+export function getMainNavigation(viewport: NavigationViewport): Navigation {
+	function filter(items: Navigation): Navigation {
+		return items.flatMap((item) => {
+			if (item.viewport && item.viewport !== viewport) return [];
+			if (!item.children) return [item];
+
+			const children = filter(item.children);
+			return children.length ? [{ ...item, children }] : [];
+		});
+	}
+
+	return filter(mainNavigation);
+}
+
+export function getNavigationLinkState(href: string, currentUrl: Pick<URL, 'href' | 'origin' | 'pathname'>) {
+	// SvelteKit can return a relative href during SSR, even for a root-relative destination.
+	const url = new URL(href, currentUrl.href);
+	if (url.origin !== currentUrl.origin) return { current: false, active: false };
+
+	const pathname = url.pathname.replace(/\/$/, '') || '/';
+	const currentPath = currentUrl.pathname.replace(/\/$/, '') || '/';
+	const current = currentPath === pathname;
+	const active = current || (pathname !== '/' && currentPath.startsWith(`${pathname}/`));
+	return { current, active };
+}
+
+const mainNavigation: Navigation = [
+	{
+		title: 'Startseite',
+		path: '/',
+		icon: House,
+		viewport: 'mobile',
+	},
 	{
 		title: 'Selbsthilfegruppen',
 		icon: Users,
-		href: '/shgs',
+		path: 'shgs',
 	},
 	{
 		title: 'Informationen',
@@ -23,17 +58,17 @@ export const mainNavigation: Navigation = [
 		children: [
 			{
 				title: 'Was ist ein CI?',
-				href: '/was-ist-ein-ci',
+				path: 'was-ist-ein-ci',
 				description: 'Grundlagen und Funktionsweise eines Cochlea-Implantats.',
 			},
 			{
 				title: 'CI-Systeme',
-				href: '/ci-systeme',
+				path: 'ci-systeme',
 				description: 'Überblick über verschiedene Cochlea-Implantat-Systeme und Hersteller.',
 			},
 			{
 				title: 'Kliniken, Rehas, Beratungsstellen',
-				href: '/einrichtungen',
+				path: 'einrichtungen',
 				description: 'Übersichtskarte mit Adressen zu Kliniken, Reha-Einrichtungen und Beratungsstellen.',
 			},
 		],
@@ -44,27 +79,27 @@ export const mainNavigation: Navigation = [
 		children: [
 			{
 				title: 'Veranstaltungen',
-				href: '/events',
+				path: 'events',
 				description: 'Kommende Veranstaltungen und Termine.',
 			},
 			{
 				title: 'Neuigkeiten',
-				href: '/news',
+				path: 'news',
 				description: 'Neuigkeiten und Nachrichten rund um das Thema Cochlea-Implantat.',
 			},
 			{
 				title: 'Erfahrungen',
-				href: '/erfahrungen',
+				path: 'erfahrungen',
 				description: 'Erfahrungsberichte von Betroffenen.',
 			},
 			{
 				title: 'Zahlen und Fakten',
-				href: '/zahlen-fakten',
+				path: 'zahlen-fakten',
 				description: 'Statistiken und wissenswerte Fakten.',
 			},
 			{
 				title: 'HörGut',
-				href: '/magazin',
+				path: 'magazin',
 				description: 'Unser Magazin rund um das Thema CI.',
 			},
 		],
@@ -75,32 +110,32 @@ export const mainNavigation: Navigation = [
 		children: [
 			{
 				title: 'Verband',
-				href: '/verband',
+				path: 'verband',
 				description: 'Informationen über unseren Verband.',
 			},
 			{
 				title: 'Unser Team',
-				href: '/unser-team',
+				path: 'unser-team',
 				description: 'Lerne unser Team kennen.',
 			},
 			{
 				title: 'Beratung',
-				href: '/beratung',
+				path: 'beratung',
 				description: 'Unsere Beratungsangebote für dich.',
 			},
 			{
 				title: 'Förderer',
-				href: '/foerderer',
+				path: 'foerderer',
 				description: 'Unsere Förderer und Unterstützer.',
 			},
 			{
 				title: 'Satzung',
-				href: '/satzung',
+				path: 'satzung',
 				description: 'Die Satzung unseres Verbandes.',
 			},
 			{
 				title: 'Infos & Dokumente',
-				href: '/infos-dokumente',
+				path: 'infos-dokumente',
 				description: 'Wichtige Informationen und Dokumente zum Download.',
 			},
 		],
@@ -111,34 +146,29 @@ export const mainNavigation: Navigation = [
 		children: [
 			{
 				title: 'Kontakt',
-				href: '/kontakt',
+				path: 'kontakt',
 				description: 'So erreichst du uns.',
 			},
 			{
 				title: 'Mitglied werden',
-				href: '/mitglied-werden',
+				path: 'mitglied-werden',
 				description: 'Werde Mitglied im Verband.',
 			},
 		],
 	},
 ];
 
-export const footerNavigation: Navigation = [
+export const footerNavigation: Navigation & { path: string }[] = [
 	{
 		title: 'Datenschutz',
-		href: '/datenschutz',
+		path: 'datenschutz',
 	},
 	{
 		title: 'Impressum',
-		href: '/impressum',
+		path: 'impressum',
 	},
 	{
 		title: 'Datenkontrolle',
-		href: '/datenkontrolle',
-	},
-	{
-		title: '',
-		icon: UserShield,
-		href: 'https://admin.bayciv.de/wp-admin/',
+		path: 'datenkontrolle',
 	},
 ];

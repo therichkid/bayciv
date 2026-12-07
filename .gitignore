@@ -4,6 +4,7 @@ node_modules
 .output
 .vercel
 .netlify
+.playwright-mcp
 .wrangler
 /.svelte-kit
 /build
