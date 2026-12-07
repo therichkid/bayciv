@@ -12,8 +12,8 @@
 	const currentYear = new Date().getFullYear();
 </script>
 
-<footer class="mt-8 bg-linear-to-b from-secondary/0 to-secondary/90 text-secondary-foreground">
-	<div class="my-8 flex items-start justify-center gap-16 text-sm">
+<footer class="mt-8 bg-linear-to-b from-secondary/0 to-secondary/90 px-4 text-secondary-foreground sm:px-8 lg:px-12">
+	<div class="my-8 flex flex-col items-start gap-6 text-sm sm:flex-row sm:justify-center sm:gap-16">
 		<div class="flex flex-col gap-4">
 			<div class="flex items-center gap-2">
 				<MapPin size={22} />
@@ -51,13 +51,13 @@
 		</div>
 	</div>
 
-	<div class="mx-12 mt-8 mb-4">
+	<div class="mt-8 mb-4">
 		<Separator />
 	</div>
 
 	<div class="mb-8 flex flex-col items-center gap-4">
 		<NavigationMenu.Root>
-			<NavigationMenu.List>
+			<NavigationMenu.List class="flex-wrap">
 				{#each footerNavigation as item (item.path)}
 					{@const href = resolve(item.path)}
 					{@const { current, active } = getNavigationLinkState(href, page.url)}
@@ -94,7 +94,7 @@
 			</NavigationMenu.List>
 		</NavigationMenu.Root>
 
-		<p class="text-sm">
+		<p class="text-center text-sm">
 			© {currentYear} − Bayerischer Cochlea Implantat Verband e.V.
 		</p>
 	</div>

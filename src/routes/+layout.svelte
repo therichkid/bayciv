@@ -17,9 +17,12 @@
 <div class="flex min-h-screen flex-col">
 	<Toaster />
 
-	<BaycivBanner />
+	<div class="hidden lg:block">
+		<BaycivBanner />
+	</div>
 
-	<header class="sticky top-0 z-50 flex w-full items-center bg-background">
+	<header class="sticky top-0 z-50 flex h-14 w-full shrink-0 items-center bg-background lg:h-auto">
+		<BaycivBanner compact />
 		<Navigation />
 	</header>
 
