@@ -12,12 +12,14 @@
 	let { post }: Props = $props();
 
 	let featuredMedia = $derived(post._embedded?.['wp:featuredmedia']?.[0]);
+	let imageSrc = $derived(featuredMedia?.media_details?.sizes?.medium?.source_url || featuredMedia?.source_url);
+	let author = $derived(post.acf?.author_override || post._embedded?.author?.[0]?.name);
 	let groupNames = $derived(getGroupNames(post._embedded?.['wp:term']));
 </script>
 
 <a href={resolve(`news/${post.slug}`)} class="min-w-0 wrap-anywhere">
 	<Card.Root class="h-full p-0 transition duration-300 hover:scale-[1.02] hover:shadow-lg">
-		<div class="relative h-40 w-full overflow-hidden rounded-t-lg sm:h-48">
+		<div class="relative h-40 w-full overflow-hidden rounded-t-lg bg-muted sm:h-48">
 			{#if groupNames.length > 0}
 				<div class="absolute inset-x-3 top-3 flex flex-wrap gap-1">
 					{#each groupNames as groupName, i (i)}
@@ -29,11 +31,13 @@
 					{/each}
 				</div>
 			{/if}
-			<img
-				src={featuredMedia?.media_details?.sizes?.medium?.source_url || featuredMedia?.source_url}
-				alt={featuredMedia?.alt_text || featuredMedia?.caption.rendered || post.title.rendered}
-				class="h-full w-full object-cover"
-			/>
+			{#if imageSrc}
+				<img
+					src={imageSrc}
+					alt={featuredMedia?.alt_text || featuredMedia?.caption?.rendered || post.title.rendered}
+					class="h-full w-full object-cover"
+				/>
+			{/if}
 		</div>
 
 		<Card.Content class="px-4">
@@ -44,7 +48,7 @@
 			<Card.Description class="text-muted-foreground">
 				<p class="mb-2 text-xs">
 					{new Date(post.date).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' })}
-					· von {post.acf.author_override || post._embedded.author[0].name}
+					{#if author}· von {author}{/if}
 				</p>
 
 				<p class="line-clamp-5 text-sm">

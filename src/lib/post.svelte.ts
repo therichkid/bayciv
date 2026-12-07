@@ -1,98 +1,74 @@
-import { SvelteMap, SvelteURL, SvelteURLSearchParams } from 'svelte/reactivity';
+import { SvelteMap, SvelteURL } from 'svelte/reactivity';
 import type { Custom_WP_REST_API_Post, Custom_WP_REST_API_Posts } from './models/wordpress';
 
-interface PostMeta {
+export interface PostFilters {
+	categories?: readonly number[];
+	categoriesExclude?: readonly number[];
+}
+
+interface PostQuery extends PostFilters {
+	page?: number;
+	perPage?: number;
+}
+
+export interface PostPage {
+	posts: Custom_WP_REST_API_Posts;
 	totalPosts: number;
 	totalPages: number;
 }
 
-const PER_PAGE = 10;
+export class PostPageNotFound extends Error {}
 
-export const postState = $state<
-	{
-		posts: SvelteMap<number, Custom_WP_REST_API_Posts>;
-		bySlug: SvelteMap<string, Custom_WP_REST_API_Post>;
-		isLoading: boolean;
-	} & PostMeta
->({
-	posts: new SvelteMap(),
-	bySlug: new SvelteMap(),
-	isLoading: false,
-	totalPosts: 0,
-	totalPages: 0,
-});
+const POSTS_URL = 'https://admin.bayciv.de/wp-json/wp/v2/posts';
+const postsByQuery = new SvelteMap<string, PostPage>();
+const postsBySlug = new SvelteMap<string, Custom_WP_REST_API_Post>();
 
-export const getPosts = async (page: number = 1): Promise<{ posts: Custom_WP_REST_API_Posts } & PostMeta> => {
-	const cache = postState.posts.get(page);
-	if (cache) {
-		return {
-			posts: cache,
-			totalPosts: postState.totalPosts,
-			totalPages: postState.totalPages,
-		};
+export const getPosts = async (
+	{ page = 1, perPage = 10, categories = [], categoriesExclude = [] }: PostQuery = {},
+	fetchPosts = fetch,
+): Promise<PostPage> => {
+	const url = new SvelteURL(POSTS_URL);
+	url.searchParams.set('_embed', 'true');
+	url.searchParams.set('page', String(page));
+	url.searchParams.set('per_page', String(perPage));
+	for (const id of categories) url.searchParams.append('categories[]', String(id));
+	for (const id of categoriesExclude) url.searchParams.append('categories_exclude[]', String(id));
+
+	const cacheKey = url.href;
+	const cached = postsByQuery.get(cacheKey);
+	if (cached) return cached;
+
+	const response = await fetchPosts(url);
+	if (!response.ok) {
+		if (response.status === 400) {
+			const body = await response.json().catch(() => null);
+			if (body?.code === 'rest_post_invalid_page_number') throw new PostPageNotFound();
+		}
+		throw new Error(`Beiträge konnten nicht geladen werden (HTTP ${response.status}).`);
 	}
 
-	postState.isLoading = true;
-
-	const url = new SvelteURL('https://admin.bayciv.de/wp-json/wp/v2/posts');
-	const params = new SvelteURLSearchParams({
-		per_page: PER_PAGE.toString(),
-		page: page.toString(),
-		_embed: 'true',
-	});
-	url.search = params.toString();
-
-	const response = await fetch(url);
-
-	const totalEvents = response.headers.get('X-WP-Total');
-	const totalPages = response.headers.get('X-WP-TotalPages');
-
-	const posts = await response.json();
-
-	postState.posts.set(page, posts);
-	postState.totalPosts = totalEvents ? parseInt(totalEvents, 10) : 0;
-	postState.totalPages = totalPages ? parseInt(totalPages, 10) : 0;
-
-	postState.isLoading = false;
-
-	return {
+	const posts: Custom_WP_REST_API_Posts = await response.json();
+	const result = {
 		posts,
-		totalPosts: postState.totalPosts,
-		totalPages: postState.totalPages,
+		totalPosts: Number(response.headers.get('X-WP-Total')),
+		totalPages: Number(response.headers.get('X-WP-TotalPages')),
 	};
+	postsByQuery.set(cacheKey, result);
+	for (const post of posts) postsBySlug.set(post.slug, post);
+	return result;
 };
 
 export const getPost = async (slug: string): Promise<Custom_WP_REST_API_Post | null> => {
-	const cache = postState.bySlug.get(slug);
-	if (cache) {
-		return cache;
-	}
+	const cache = postsBySlug.get(slug);
+	if (cache) return cache;
 
-	for (const posts of postState.posts.values()) {
-		const found = posts.find((post) => post.slug === slug);
-		if (found) {
-			postState.bySlug.set(slug, found);
-			return found;
-		}
-	}
-
-	postState.isLoading = true;
-
-	const url = new SvelteURL(`https://admin.bayciv.de/wp-json/wp/v2/posts`);
-	const params = new SvelteURLSearchParams({
-		slug,
-		_embed: 'true',
-	});
-	url.search = params.toString();
+	const url = new SvelteURL(POSTS_URL);
+	url.searchParams.set('slug', slug);
+	url.searchParams.set('_embed', 'true');
 
 	const response = await fetch(url);
-	const data = await response.json();
-	const post = data[0] || null;
-
-	if (post) {
-		postState.bySlug.set(slug, post);
-	}
-	postState.isLoading = false;
-
-	return post;
+	const posts: Custom_WP_REST_API_Posts = await response.json();
+	const post = posts[0];
+	if (post) postsBySlug.set(slug, post);
+	return post ?? null;
 };
