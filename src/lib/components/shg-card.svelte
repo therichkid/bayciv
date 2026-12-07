@@ -104,8 +104,8 @@
 	</Card.Content>
 
 	<Card.Footer class="mt-auto p-4">
-		<a href={resolve(`shgs/${shg.slug}`)} class="ml-auto"
-			><span class="text-sm font-medium text-primary">Zur Gruppenseite →</span></a
-		>
+		<a href={resolve(`shgs/${shg.slug}`)} class="ml-auto">
+			<span class="text-sm font-medium text-primary">Zur Gruppenseite →</span>
+		</a>
 	</Card.Footer>
 </Card.Root>
