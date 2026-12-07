@@ -115,7 +115,15 @@
 }
 
 /* Maplibre */
-@custom-variant map-popup-content (& .maplibregl-popup-content);
+@utility shg-map-popup {
+	@variant @max-xl/shg-map {
+		@apply [inset:auto_0.5rem_0.5rem]! max-h-[calc(100%-1rem)] max-w-none! transform-none!;
+	}
+
+	& .maplibregl-popup-content {
+		@apply min-w-0 overflow-y-auto bg-transparent! p-0! shadow-none!;
+	}
+}
 .maplibregl-popup-content {
 	margin: 0;
 	padding: 0;

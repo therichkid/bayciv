@@ -128,7 +128,7 @@
 		zoom={6.5}
 		style="https://tiles.openfreemap.org/styles/bright"
 		onload={preferGermanMapLabels}
-		class="h-[calc(100vh-256px)] w-full rounded-lg lg:w-2/3"
+		class="@container/shg-map h-[calc(100vh-256px)] w-full min-w-0 rounded-lg lg:w-2/3"
 	>
 		<GeoJSON id="bavaria-boundary" data={JSON.parse(BavariaGeoJson)}>
 			<LineLayer

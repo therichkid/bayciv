@@ -40,12 +40,8 @@
 		</div>
 		<span class="sr-only">{@html shg.title.rendered}</span>
 
-		<Popup
-			bind:open
-			offset={[0, -54]}
-			popupClass="map-popup-content:p-0! map-popup-content:shadow-none! map-popup-content:bg-transparent!"
-		>
-			<ShgCard {shg} class="max-w-150 animate-none" />
+		<Popup bind:open maxWidth="min(24rem, 50%)" offset={[0, -54]} popupClass="shg-map-popup">
+			<ShgCard {shg} class="w-full min-w-0" />
 		</Popup>
 	</Marker>
 {/if}

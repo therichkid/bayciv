@@ -19,7 +19,7 @@
 {#if page}
 	<h1 class="mt-12 mb-8 text-3xl font-semibold">{title}</h1>
 	{#key page.content.rendered}
-		<div class="prose-md max-w-3xl prose-a:text-primary prose-a:hover:underline" bind:this={pageContainer}>
+		<div class="prose-md flow-root max-w-3xl prose-a:text-primary prose-a:hover:underline" bind:this={pageContainer}>
 			{@html page.content.rendered}
 		</div>
 

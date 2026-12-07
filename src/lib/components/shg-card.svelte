@@ -53,7 +53,7 @@
 				/>
 			{/if}
 
-			<Card.Description class="text-sm text-muted-foreground">
+			<Card.Description class="min-w-0 text-sm wrap-anywhere text-muted-foreground">
 				<div class="mb-4 flex w-full flex-wrap gap-2">
 					{#each termGroups as termGroup, i (i)}
 						{#each termGroup as term (term.id)}
@@ -62,7 +62,7 @@
 									TAXONOMY_DISPLAY_MAP['gruppenmerkmal']?.[term.slug]?.color || getRandomTailwindColor(term.slug)}
 								{@const IconComponent = TAXONOMY_DISPLAY_MAP['gruppenmerkmal']?.[term.slug]?.icon}
 
-								<Badge class="bg-{color}-100 py-1 text-{color}-950">
+								<Badge class="bg-{color}-100 h-auto max-w-full py-1 text-{color}-950 whitespace-normal">
 									{#if IconComponent}
 										<IconComponent />
 									{/if}

@@ -52,7 +52,10 @@
 	{/if}
 
 	{#key post.content.rendered}
-		<div class="prose-md prose max-w-3xl prose-a:text-primary prose-a:hover:underline" bind:this={articleContainer}>
+		<div
+			class="prose-md prose flow-root max-w-3xl prose-a:text-primary prose-a:hover:underline"
+			bind:this={articleContainer}
+		>
 			{@html post.content.rendered}
 		</div>
 	{/key}
