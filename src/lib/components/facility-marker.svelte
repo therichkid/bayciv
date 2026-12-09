@@ -8,7 +8,15 @@
 	import { decodeHtml } from '#lib/utils/html.js';
 	import { MapPin } from '@lucide/svelte';
 
-	let { facility, open = $bindable(false) }: { facility: WP_REST_API_Facility; open?: boolean } = $props();
+	let {
+		facility,
+		active = false,
+		open = $bindable(false),
+	}: {
+		facility: WP_REST_API_Facility;
+		active?: boolean;
+		open?: boolean;
+	} = $props();
 
 	const icons: Record<string, string | undefined> = {
 		beratungsstelle: BeratungsstelleIcon,
@@ -23,7 +31,7 @@
 </script>
 
 {#if acf.address && Number.isFinite(acf.address.lng) && Number.isFinite(acf.address.lat)}
-	<BavariaMapMarker lngLat={[acf.address.lng, acf.address.lat]} label={title} bind:open>
+	<BavariaMapMarker lngLat={[acf.address.lng, acf.address.lat]} label={title} {active} bind:open>
 		{#snippet icon()}
 			{#if iconUrl}
 				<img src={iconUrl} alt="" width="40" height="62" class="h-15 w-auto" />

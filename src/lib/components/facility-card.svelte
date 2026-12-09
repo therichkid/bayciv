@@ -1,6 +1,7 @@
 <script lang="ts">
 	import TelephoneAnchor from '#lib/components/telephone-anchor.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import type { WP_REST_API_Facility } from '#lib/models/wordpress.js';
 	import { cn } from '#lib/utils.js';
@@ -12,9 +13,10 @@
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		facility: WP_REST_API_Facility;
+		onShowOnMap?: () => void;
 	}
 
-	let { facility, class: className, ...restProps }: Props = $props();
+	let { facility, onShowOnMap, class: className, ...restProps }: Props = $props();
 	let { acf } = $derived(facility);
 	let title = $derived(decodeHtml(facility.title.rendered));
 	let typeLabel = $derived(
@@ -25,7 +27,20 @@
 
 <Card.Root class={cn('py-4', className)} {...restProps}>
 	<Card.Header>
-		<Card.Title class="text-md font-semibold wrap-anywhere">{title}</Card.Title>
+		<Card.Title class="text-md font-semibold wrap-anywhere">
+			{#if onShowOnMap}
+				<Button
+					variant="link"
+					class="h-auto px-0 text-left font-semibold wrap-anywhere whitespace-normal text-inherit"
+					aria-label={`${title} auf der Karte zeigen`}
+					onclick={onShowOnMap}
+				>
+					{title}
+				</Button>
+			{:else}
+				{title}
+			{/if}
+		</Card.Title>
 	</Card.Header>
 	<Card.Content class="min-w-0 text-sm wrap-anywhere text-muted-foreground">
 		{#if typeLabel}
@@ -61,7 +76,7 @@
 				<Globe size={22} class="shrink-0" aria-hidden="true" />
 				{#if /^https?:\//i.test(acf.homepage) && URL.canParse(acf.homepage)}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-					<a href={new URL(acf.homepage).href} class="text-primary underline">{acf.homepage}</a>
+					<a href={new URL(acf.homepage).href} class="line-clamp-2 text-primary underline">{acf.homepage}</a>
 				{:else}
 					<span>{acf.homepage}</span>
 				{/if}

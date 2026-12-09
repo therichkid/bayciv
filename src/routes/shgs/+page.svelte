@@ -7,7 +7,6 @@
 	import UserLocationButton from '#lib/components/user-location-button.svelte';
 	import UserLocationMarker from '#lib/components/user-location-marker.svelte';
 	import type { WP_REST_API_SHG } from '#lib/models/wordpress.js';
-
 	import { Eraser, Search } from '@lucide/svelte';
 	import { LngLat } from 'maplibre-gl';
 	import type { Map } from 'svelte-maplibre';
@@ -63,24 +62,28 @@
 </script>
 
 <div class="flex w-full flex-col gap-6 lg:h-[calc(100vh-256px)] lg:flex-row">
-	<div class="flex h-full w-full flex-col">
+	<div class="flex h-full w-full min-w-0 flex-col">
 		<div class="mb-8 px-2">
-			<h1 class="my-6 text-lg font-semibold">{filteredShgs.length} Selbsthilfegruppen</h1>
+			<h1 class="my-6 text-lg font-semibold" aria-live="polite">
+				{filteredShgs.length}
+				{filteredShgs.length === 1 ? 'Selbsthilfegruppe' : 'Selbsthilfegruppen'}
+			</h1>
 
 			<InputGroup.Root class="mb-4 py-6 text-lg">
 				<InputGroup.Input
 					type="text"
+					aria-label="Suche nach Selbsthilfegruppen"
 					placeholder="Suche nach Selbsthilfegruppen..."
 					autofocus
 					bind:value={searchTerm}
 				/>
 				<InputGroup.Addon>
-					<Search />
+					<Search aria-hidden="true" />
 				</InputGroup.Addon>
 				{#if searchTerm}
 					<InputGroup.Addon align="inline-end">
-						<InputGroup.Button onclick={() => (searchTerm = '')}>
-							<Eraser />
+						<InputGroup.Button aria-label="Suche zurücksetzen" onclick={() => (searchTerm = '')}>
+							<Eraser aria-hidden="true" />
 						</InputGroup.Button>
 					</InputGroup.Addon>
 				{/if}
