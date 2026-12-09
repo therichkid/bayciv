@@ -59,13 +59,13 @@
 					{#each termGroups as termGroup, i (i)}
 						{#each termGroup as term (term.id)}
 							{#if term.taxonomy === 'gruppenmerkmal'}
-								{@const color =
-									TAXONOMY_DISPLAY_MAP['gruppenmerkmal']?.[term.slug]?.color || getRandomTailwindColor(term.slug)}
-								{@const IconComponent = TAXONOMY_DISPLAY_MAP['gruppenmerkmal']?.[term.slug]?.icon}
+								{@const termDisplay = TAXONOMY_DISPLAY_MAP.gruppenmerkmal?.[term.slug]}
+								{@const color = termDisplay?.color || getRandomTailwindColor(term.slug)}
+								{@const Icon = termDisplay?.icon}
 
 								<Badge class="bg-{color}-100 h-auto max-w-full py-1 text-{color}-950 whitespace-normal">
-									{#if IconComponent}
-										<IconComponent />
+									{#if Icon}
+										<Icon />
 									{/if}
 									{term.name}
 								</Badge>

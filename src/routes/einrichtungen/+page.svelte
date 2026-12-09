@@ -2,22 +2,44 @@
 	import BavariaMap from '#lib/components/bavaria-map.svelte';
 	import FacilityCard from '#lib/components/facility-card.svelte';
 	import FacilityMarker from '#lib/components/facility-marker.svelte';
+	import TaxonomySelector from '#lib/components/taxonomy-selector.svelte';
 	import * as InputGroup from '#lib/components/ui/input-group/index.js';
+	import UserLocationButton from '#lib/components/user-location-button.svelte';
+	import UserLocationMarker from '#lib/components/user-location-marker.svelte';
+	import type { WP_REST_API_Facility } from '#lib/models/wordpress.js';
 	import { Eraser, Search } from '@lucide/svelte';
+	import { LngLat } from 'maplibre-gl';
 	import type { Map } from 'svelte-maplibre';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	let map = $state<Map>();
 	let searchTerm = $state('');
+	let selectedTermIds = $state<number[]>([]);
+	let userLocation = $state<[number, number] | null>(null);
 	let activeFacility = $state<number | null>(null);
 	let openFacility = $state<number | null>(null);
 
-	let filteredFacilities = $derived.by(() => {
+	let filteredFacilities: (WP_REST_API_Facility & { distanceInMeters?: number })[] = $derived.by(() => {
 		const query = searchTerm.trim().toLowerCase();
-		return query
-			? data.facilities.filter((facility) => facility.title.rendered.toLowerCase().includes(query))
-			: data.facilities;
+		const matches = data.facilities.filter(
+			(facility) =>
+				facility.title.rendered.toLowerCase().includes(query) &&
+				(!selectedTermIds.length || selectedTermIds.some((id) => facility.einrichtungstyp.includes(id))),
+		);
+		if (!userLocation) return matches;
+
+		const from = new LngLat(...userLocation);
+		return matches
+			.map((facility) => {
+				const address = facility.acf.address;
+				const distanceInMeters =
+					address && Number.isFinite(address.lng) && Number.isFinite(address.lat)
+						? from.distanceTo(new LngLat(address.lng, address.lat))
+						: undefined;
+				return { ...facility, distanceInMeters };
+			})
+			.sort((a, b) => (a.distanceInMeters ?? Number.MAX_VALUE) - (b.distanceInMeters ?? Number.MAX_VALUE));
 	});
 
 	function showOnMap(id: number, lng: number, lat: number) {
@@ -57,6 +79,15 @@
 					</InputGroup.Addon>
 				{/if}
 			</InputGroup.Root>
+
+			<div class="flex items-center justify-between gap-2">
+				<TaxonomySelector slug="einrichtungstyp" bind:selectedTermIds />
+
+				<UserLocationButton
+					bind:location={userLocation}
+					onLocationChange={(location) => map?.flyTo({ center: location, zoom: 10, essential: true })}
+				/>
+			</div>
 		</div>
 
 		<div
@@ -80,6 +111,10 @@
 	</div>
 
 	<BavariaMap bind:map class="h-[calc(100vh-256px)] w-full min-w-0 rounded-lg lg:w-2/3">
+		{#if userLocation}
+			<UserLocationMarker {userLocation} />
+		{/if}
+
 		{#each filteredFacilities as facility (facility.id)}
 			<FacilityMarker
 				{facility}

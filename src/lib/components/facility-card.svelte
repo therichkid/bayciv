@@ -3,26 +3,29 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
+	import { TAXONOMY_DISPLAY_MAP } from '#lib/constants/taxonomy.js';
 	import type { WP_REST_API_Facility } from '#lib/models/wordpress.js';
 	import { cn } from '#lib/utils.js';
 	import { getAddressString } from '#lib/utils/address.js';
 	import { decrypt } from '#lib/utils/crypt.js';
 	import { decodeHtml } from '#lib/utils/html.js';
-	import { Globe, Mail, MapPin, Phone, Printer } from '@lucide/svelte';
+	import { Globe, Mail, MapPin, Navigation, Phone, Printer } from '@lucide/svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
-		facility: WP_REST_API_Facility;
+		facility: WP_REST_API_Facility & { distanceInMeters?: number };
 		onShowOnMap?: () => void;
 	}
 
 	let { facility, onShowOnMap, class: className, ...restProps }: Props = $props();
 	let { acf } = $derived(facility);
 	let title = $derived(decodeHtml(facility.title.rendered));
-	let typeLabel = $derived(
-		facility._embedded?.['wp:term']?.flat().find((term) => term.taxonomy === 'einrichtungstyp')?.name ?? acf.typ,
-	);
-	let address = $derived(getAddressString(acf.address, acf.address_name).trim());
+	let term = $derived(facility._embedded?.['wp:term']?.flat().find((term) => term.taxonomy === 'einrichtungstyp'));
+	let termLabel = $derived(term?.name ?? acf.typ);
+	let termDisplay = $derived(TAXONOMY_DISPLAY_MAP.einrichtungstyp[term?.slug ?? acf.typ.trim().toLowerCase()]);
+	let color = $derived(termDisplay?.color);
+	let Icon = $derived(termDisplay?.icon);
+	let address = $derived(getAddressString(acf.address, acf.address_name));
 </script>
 
 <Card.Root class={cn('py-4', className)} {...restProps}>
@@ -43,8 +46,22 @@
 		</Card.Title>
 	</Card.Header>
 	<Card.Content class="min-w-0 text-sm wrap-anywhere text-muted-foreground">
-		{#if typeLabel}
-			<Badge variant="secondary">{typeLabel}</Badge>
+		{#if termLabel}
+			<Badge
+				variant="secondary"
+				class={color && `h-auto max-w-full bg-${color}-100 py-1 whitespace-normal text-${color}-950`}
+			>
+				{#if Icon}
+					<Icon />
+				{/if}
+				{termLabel}
+			</Badge>
+		{/if}
+		{#if facility.distanceInMeters !== undefined}
+			<p class="my-3 flex items-center gap-2">
+				<Navigation size={22} class="shrink-0" aria-hidden="true" />
+				<span>{Math.round(facility.distanceInMeters / 1000)} km entfernt</span>
+			</p>
 		{/if}
 		{#if address}
 			<p class="my-3 flex items-center gap-2">

@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { badgeVariants } from '#lib/components/ui/badge/index.js';
 	import { TAXONOMY_DISPLAY_MAP } from '#lib/constants/taxonomy.js';
 	import { getTaxonomyTerms } from '#lib/taxonomy.svelte.js';
+	import { cn } from '#lib/utils.js';
 	import { getRandomTailwindColor } from '#lib/utils/random.js';
 	import { Check } from '@lucide/svelte';
 	import { onMount } from 'svelte';
@@ -33,23 +34,26 @@
 </script>
 
 <div class="flex h-full w-full flex-wrap gap-2">
-	{#each taxonomyTerms as taxonomyTerm (taxonomyTerm.id)}
-		{@const color = TAXONOMY_DISPLAY_MAP[slug]?.[taxonomyTerm.slug]?.color || getRandomTailwindColor(taxonomyTerm.slug)}
-		{@const IconComponent = TAXONOMY_DISPLAY_MAP[slug]?.[taxonomyTerm.slug]?.icon}
+	{#each taxonomyTerms as term (term.id)}
+		{@const termDisplay = TAXONOMY_DISPLAY_MAP[slug]?.[term.slug]}
+		{@const color = termDisplay?.color || getRandomTailwindColor(term.slug)}
+		{@const Icon = termDisplay?.icon}
 
-		<Badge
-			class="h-fit cursor-pointer bg-{color}-100 py-1 text-{color}-950 hover:bg-{color}-200"
-			role="button"
-			onclick={() => toggleTermId(taxonomyTerm.id)}
+		<button
+			data-slot="badge"
+			type="button"
+			class={cn(badgeVariants(), `h-fit bg-${color}-100 py-1 text-${color}-950 hover:bg-${color}-200`)}
+			aria-pressed={selectedTermIds.includes(term.id)}
+			onclick={() => toggleTermId(term.id)}
 		>
-			{#if IconComponent}
-				<IconComponent />
+			{#if Icon}
+				<Icon />
 			{/if}
-			{taxonomyTerm.name}
-			({taxonomyTerm.count})
-			{#if selectedTermIds.includes(taxonomyTerm.id)}
+			{term.name}
+			({term.count})
+			{#if selectedTermIds.includes(term.id)}
 				<Check class="ml-1" strokeWidth={3} />
 			{/if}
-		</Badge>
+		</button>
 	{/each}
 </div>

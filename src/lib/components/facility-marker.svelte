@@ -13,7 +13,7 @@
 		active = false,
 		open = $bindable(false),
 	}: {
-		facility: WP_REST_API_Facility;
+		facility: WP_REST_API_Facility & { distanceInMeters?: number };
 		active?: boolean;
 		open?: boolean;
 	} = $props();

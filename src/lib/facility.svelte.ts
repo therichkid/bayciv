@@ -1,17 +1,17 @@
 import { SvelteURL, SvelteURLSearchParams } from 'svelte/reactivity';
-import type { WP_REST_API_Facility } from './models/wordpress';
+import type { WP_REST_API_Facilities } from './models/wordpress';
 
 const PER_PAGE = 100;
 
 export const facilityState = $state<{
-	facilities: WP_REST_API_Facility[];
+	facilities: WP_REST_API_Facilities;
 	isLoading: boolean;
 }>({
 	facilities: [],
 	isLoading: false,
 });
 
-export const getFacilities = async (): Promise<WP_REST_API_Facility[]> => {
+export const getFacilities = async (): Promise<WP_REST_API_Facilities> => {
 	if (facilityState.facilities.length) return facilityState.facilities;
 
 	facilityState.isLoading = true;
@@ -24,7 +24,7 @@ export const getFacilities = async (): Promise<WP_REST_API_Facility[]> => {
 	url.search = params.toString();
 
 	try {
-		const facilities: WP_REST_API_Facility[] = [];
+		const facilities: WP_REST_API_Facilities = [];
 		let totalPages = 1;
 		for (let page = 1; page <= totalPages; page++) {
 			if (page > 1) url.searchParams.set('page', page.toString());

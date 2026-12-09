@@ -35,7 +35,9 @@ export type WP_REST_API_SHGs = WP_REST_API_SHG[];
 export type WP_REST_API_Facility = Pick<WP_REST_API_Post, 'id' | 'title'> & {
 	_embedded?: WP_REST_API_Embedded;
 	acf: WP_REST_API_Facility_ACF;
+	einrichtungstyp: number[];
 };
+export type WP_REST_API_Facilities = WP_REST_API_Facility[];
 
 export interface WP_REST_API_Form {
 	id: number;
