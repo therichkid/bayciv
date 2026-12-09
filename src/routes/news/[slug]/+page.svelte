@@ -53,7 +53,7 @@
 
 	{#key post.content.rendered}
 		<div
-			class="prose-md prose flow-root max-w-3xl prose-a:text-primary prose-a:hover:underline"
+			class="wordpress-post-content prose-md prose flow-root max-w-3xl prose-a:text-primary prose-a:hover:underline"
 			bind:this={articleContainer}
 		>
 			{@html post.content.rendered}

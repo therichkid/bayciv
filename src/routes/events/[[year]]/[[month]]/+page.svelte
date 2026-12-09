@@ -197,7 +197,7 @@
 											</div>
 										</Accordion.Trigger>
 										<Accordion.Content>
-											<div class="prose-md prose-a:text-primary prose-a:hover:underline">
+											<div class="wordpress-post-content prose-md prose-a:text-primary prose-a:hover:underline">
 												{@html event.content.rendered}
 											</div>
 										</Accordion.Content>

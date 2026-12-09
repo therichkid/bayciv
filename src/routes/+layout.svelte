@@ -5,6 +5,7 @@
 	import Navigation from '#lib/components/navigation/navigation.svelte';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import './layout.css';
+	import './tablepress.css';
 
 	let { children } = $props();
 </script>

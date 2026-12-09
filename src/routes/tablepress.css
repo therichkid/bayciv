@@ -1,0 +1,41 @@
+@reference './layout.css';
+
+.wordpress-post-content:has(table.tablepress) {
+	@apply overflow-x-auto;
+}
+
+.wordpress-post-content table.tablepress {
+	@apply w-full caption-bottom text-sm;
+
+	& > caption {
+		@apply mt-4 text-sm text-muted-foreground;
+	}
+
+	& > thead {
+		@apply border-0;
+	}
+
+	& > :is(thead, tbody) > tr {
+		@apply border-b border-border transition-colors hover:bg-muted/50;
+	}
+
+	& > tbody > tr:last-child {
+		@apply border-b-0;
+	}
+
+	& > tfoot {
+		@apply border-t border-border bg-muted/50 font-medium;
+	}
+
+	& > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+		@apply p-2 text-left align-middle;
+	}
+
+	& > :is(thead, tbody, tfoot) > tr > th {
+		@apply font-medium text-foreground;
+	}
+
+	& > thead > tr > th {
+		@apply h-10;
+	}
+}
