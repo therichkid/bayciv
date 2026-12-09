@@ -30,8 +30,11 @@ export interface WP_REST_API_Facility_ACF {
 	address_name: string;
 	address: ACF_Address | false;
 	email: string;
+	instagram: string;
+	facebook: string;
 	phone: string;
 	mobile: string;
+	fax: string;
 	homepage: string;
 	region: string;
 	typ: string;

@@ -1,8 +1,9 @@
 <script lang="ts">
+	import BavariaMapMarker from '#lib/components/bavaria-map-marker.svelte';
 	import ShgCard from '#lib/components/shg-card.svelte';
 	import type { WP_REST_API_SHG } from '#lib/models/wordpress.js';
+	import { decodeHtml } from '#lib/utils/html.js';
 	import { Users } from '@lucide/svelte';
-	import { Marker, Popup } from 'svelte-maplibre';
 
 	interface Props {
 		shg: WP_REST_API_SHG & { distanceInMeters?: number };
@@ -17,18 +18,18 @@
 </script>
 
 {#if shg.acf.address}
-	<Marker
+	<BavariaMapMarker
 		lngLat={[shg.acf.address.lng, shg.acf.address.lat]}
-		anchor="bottom"
-		asButton
-		class="hover:z-20 {active ? 'z-15' : 'z-10'}"
+		label={decodeHtml(shg.title.rendered)}
+		{active}
+		bind:open
 	>
-		<div class="flex flex-col items-center {active ? 'animate-bounce motion-reduce:animate-none' : ''}">
+		{#snippet icon()}
 			<div class="flex h-12 w-12 items-center justify-center rounded-lg border-3 border-primary bg-white shadow-lg">
 				{#if logoUrl && logoUrl !== failedLogoUrl}
 					<img
 						src={logoUrl}
-						alt={`Logo der Selbsthilfegruppe ${shg.title.rendered}`}
+						alt=""
 						class="h-full w-full rounded-lg object-contain"
 						onerror={() => (failedLogoUrl = logoUrl)}
 					/>
@@ -37,11 +38,8 @@
 				{/if}
 			</div>
 			<div class="h-0 w-0 border-x-10 border-t-12 border-x-transparent border-t-primary"></div>
-		</div>
-		<span class="sr-only">{@html shg.title.rendered}</span>
+		{/snippet}
 
-		<Popup bind:open maxWidth="min(24rem, 50%)" offset={[0, -54]} popupClass="shg-map-popup">
-			<ShgCard {shg} class="w-full min-w-0" />
-		</Popup>
-	</Marker>
+		<ShgCard {shg} class="w-full min-w-0" />
+	</BavariaMapMarker>
 {/if}

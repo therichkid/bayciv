@@ -1,6 +1,7 @@
 <script lang="ts">
 	import FacebookIcon from '#lib/components/images/facebook-icon.svelte';
 	import InstagramIcon from '#lib/components/images/instagram-icon.svelte';
+	import TelephoneAnchor from '#lib/components/telephone-anchor.svelte';
 	import * as NavigationMenu from '#lib/components/ui/navigation-menu/index.js';
 	import { navigationMenuTriggerStyle } from '#lib/components/ui/navigation-menu/navigation-menu-trigger.svelte';
 	import { resolve } from '$app/paths';
@@ -25,8 +26,8 @@
 			</div>
 
 			<div class="flex items-center gap-2">
-				<Phone size={22} />
-				<a href="tel:+498921548528" class="underline">+49 (0) 89 215 48 528</a>
+				<Phone size={22} aria-hidden="true" />
+				<TelephoneAnchor phone="+49 (0) 89 215 48 528" />
 			</div>
 
 			<div class="flex items-center gap-2">

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import TelephoneAnchor from '#lib/components/telephone-anchor.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { TAXONOMY_DISPLAY_MAP } from '#lib/constants/taxonomy.js';
@@ -94,8 +95,8 @@
 					{/if}
 					{#if shg.acf.phone}
 						<p class="my-3 flex items-center gap-2">
-							<Phone size={22} class="shrink-0" />
-							<span>{shg.acf.phone}</span>
+							<Phone size={22} class="shrink-0" aria-hidden="true" />
+							<TelephoneAnchor phone={shg.acf.phone} class="text-primary" />
 						</p>
 					{/if}
 				</div>

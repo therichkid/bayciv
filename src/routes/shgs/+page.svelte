@@ -115,7 +115,7 @@
 		</div>
 	</div>
 
-	<BavariaMap bind:map class="@container/shg-map h-[calc(100vh-256px)] w-full min-w-0 rounded-lg lg:w-2/3">
+	<BavariaMap bind:map class="h-[calc(100vh-256px)] w-full min-w-0 rounded-lg lg:w-2/3">
 		{#if userLocation}
 			<UserLocationMarker {userLocation} />
 		{/if}

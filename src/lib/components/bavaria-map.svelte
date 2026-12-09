@@ -1,5 +1,6 @@
 <script lang="ts">
 	import bavariaGeoJson from '#lib/assets/bavaria.geo.json?raw';
+	import { cn } from '#lib/utils.js';
 	import { preferGermanMapLabels } from '#lib/utils/map.js';
 	import type { Snippet } from 'svelte';
 	import { FillLayer, GeoJSON, LineLayer, MapLibre, NavigationControl, type Map } from 'svelte-maplibre';
@@ -27,7 +28,7 @@
 	zoom={6.5}
 	style="https://tiles.openfreemap.org/styles/bright"
 	onload={preferGermanMapLabels}
-	class={className}
+	class={cn('@container/bavaria-map', className)}
 >
 	<GeoJSON id="bavaria-boundary" data={boundary}>
 		<FillLayer paint={{ 'fill-color': '#3a2e87', 'fill-opacity': 0.02 }} />
