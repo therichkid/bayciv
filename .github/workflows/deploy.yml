@@ -4,33 +4,40 @@ on:
   push:
     branches:
       - main
-  pull_request:
-    types:
-      - closed
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-next-bayciv
+      cancel-in-progress: false
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Install pnpm
-        uses: pnpm/setup@v2
+        uses: actions/checkout@v7.0.1
         with:
-          version: 11
-          runtime: node@22
-          cache: true
+          persist-credentials: false
 
-      - name: Install dependencies
-        run: pnpm install
+      - name: Set up Node.js and pnpm, install dependencies
+        uses: pnpm/setup@v3
+        with:
+          version: '12.28.0'
+          runtime: node@24
+          cache: true
+          require-lockfile: true
 
       - name: Build app
-        run: pnpm run build
+        run: |
+          pnpm run build
+          test -s build/index.html
 
       - name: Deploy via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
