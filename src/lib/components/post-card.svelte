@@ -3,6 +3,7 @@
 	import type { Custom_WP_REST_API_Post } from '#lib/models/wordpress.js';
 	import { getGroupNames } from '#lib/utils/shg.js';
 	import { resolve } from '$app/paths';
+	import { ArrowRight } from '@lucide/svelte';
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
 
 	interface Props extends HTMLAnchorAttributes {
@@ -58,7 +59,10 @@
 		</Card.Content>
 
 		<Card.Footer class="mt-auto p-4">
-			<span class="ml-auto text-sm font-medium text-primary"> Weiterlesen → </span>
+			<span class="ml-auto inline-flex items-center gap-1 text-sm font-medium whitespace-nowrap text-primary">
+				Weiterlesen
+				<ArrowRight size={16} class="shrink-0" aria-hidden="true" />
+			</span>
 		</Card.Footer>
 	</Card.Root>
 </a>

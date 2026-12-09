@@ -4,7 +4,7 @@
 	import { getAddressString } from '#lib/utils/address.js';
 	import { getGroupNames } from '#lib/utils/shg.js';
 	import { resolve } from '$app/paths';
-	import { Clock, MapPin, Users } from '@lucide/svelte';
+	import { ArrowRight, Clock, MapPin, Users } from '@lucide/svelte';
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
 
 	interface Props extends HTMLAnchorAttributes {
@@ -76,7 +76,10 @@
 		</Card.Content>
 
 		<Card.Footer class="mt-auto p-4">
-			<span class="ml-auto text-sm font-medium text-primary"> Mehr Infos → </span>
+			<span class="ml-auto inline-flex items-center gap-1 text-sm font-medium whitespace-nowrap text-primary">
+				Mehr Infos
+				<ArrowRight size={16} class="shrink-0" aria-hidden="true" />
+			</span>
 		</Card.Footer>
 	</Card.Root>
 </a>

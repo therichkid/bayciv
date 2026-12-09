@@ -3,6 +3,7 @@
 	import type { WP_REST_API_Event } from '#lib/models/wordpress.js';
 
 	import { resolve } from '$app/paths';
+	import { ArrowRight } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { SvelteDate } from 'svelte/reactivity';
 	import EventCarousel from './event-carousel.svelte';
@@ -62,8 +63,12 @@
 <section aria-labelledby="upcoming-events-heading">
 	<div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
 		<h3 id="upcoming-events-heading" class="text-xl font-semibold">Kommende Veranstaltungen</h3>
-		<a href={resolve('/events/[[year]]/[[month]]', {})} class="text-sm font-medium text-primary hover:underline">
-			Alle Veranstaltungen →
+		<a
+			href={resolve('/events/[[year]]/[[month]]', {})}
+			class="inline-flex items-center gap-1 text-sm font-medium whitespace-nowrap text-primary hover:underline"
+		>
+			Alle Veranstaltungen
+			<ArrowRight size={16} class="shrink-0" aria-hidden="true" />
 		</a>
 	</div>
 

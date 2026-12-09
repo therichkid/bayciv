@@ -9,7 +9,7 @@
 	import { getRandomTailwindColor } from '#lib/utils/random.js';
 	import { getEmbeddedTaxonomyTerms } from '#lib/utils/taxonomy.js';
 	import { resolve } from '$app/paths';
-	import { Mail, MapPin, Navigation, Phone } from '@lucide/svelte';
+	import { ArrowRight, Mail, MapPin, Navigation, Phone } from '@lucide/svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
@@ -102,8 +102,12 @@
 	</Card.Content>
 
 	<Card.Footer class="mt-auto p-4">
-		<a href={resolve(`shgs/${shg.slug}`)} class="ml-auto">
-			<span class="text-sm font-medium text-primary">Zur Gruppenseite →</span>
+		<a
+			href={resolve(`shgs/${shg.slug}`)}
+			class="ml-auto inline-flex items-center gap-1 text-sm font-medium whitespace-nowrap text-primary"
+		>
+			Zur Gruppenseite
+			<ArrowRight size={16} class="shrink-0" aria-hidden="true" />
 		</a>
 	</Card.Footer>
 </Card.Root>

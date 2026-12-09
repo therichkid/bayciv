@@ -16,5 +16,5 @@
 
 <Button variant="outline" onclick={goBack}>
 	<ChevronLeft />
-	<span class="ml-2">Zurück</span>
+	<span class="ml-1">Zurück</span>
 </Button>
