@@ -1,5 +1,11 @@
 import type { WP_REST_API_Page, WP_REST_API_Post } from 'wp-types';
-import type { WP_REST_API_Event_ACF, WP_REST_API_Page_ACF, WP_REST_API_Post_ACF, WP_REST_API_SHG_ACF } from './acf';
+import type {
+	WP_REST_API_Event_ACF,
+	WP_REST_API_Facility_ACF,
+	WP_REST_API_Page_ACF,
+	WP_REST_API_Post_ACF,
+	WP_REST_API_SHG_ACF,
+} from './acf';
 
 export type Custom_WP_REST_API_Page = WP_REST_API_Page & {
 	_embedded: WP_REST_API_Embedded;
@@ -25,6 +31,11 @@ export type WP_REST_API_SHG = WP_REST_API_Post & {
 	gruppenmerkmal: number[];
 };
 export type WP_REST_API_SHGs = WP_REST_API_SHG[];
+
+export type WP_REST_API_Facility = Pick<WP_REST_API_Post, 'id' | 'title'> & {
+	_embedded?: WP_REST_API_Embedded;
+	acf: WP_REST_API_Facility_ACF;
+};
 
 export interface WP_REST_API_Form {
 	id: number;

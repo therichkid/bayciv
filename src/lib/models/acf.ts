@@ -26,6 +26,17 @@ export interface WP_REST_API_SHG_ACF {
 	postal_address: ACF_Address | null;
 }
 
+export interface WP_REST_API_Facility_ACF {
+	address_name: string;
+	address: ACF_Address | false;
+	email: string;
+	phone: string;
+	mobile: string;
+	homepage: string;
+	region: string;
+	typ: string;
+}
+
 export interface WP_REST_API_Event_ACF {
 	date_from: string;
 	date_to: string;

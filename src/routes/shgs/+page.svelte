@@ -1,5 +1,5 @@
 <script lang="ts">
-	import BavariaGeoJson from '#lib/assets/bavaria.geo.json?raw';
+	import BavariaMap from '#lib/components/bavaria-map.svelte';
 	import ShgCard from '#lib/components/shg-card.svelte';
 	import ShgMarker from '#lib/components/shg-marker.svelte';
 	import TaxonomySelector from '#lib/components/taxonomy-selector.svelte';
@@ -7,10 +7,10 @@
 	import UserLocationButton from '#lib/components/user-location-button.svelte';
 	import UserLocationMarker from '#lib/components/user-location-marker.svelte';
 	import type { WP_REST_API_SHG } from '#lib/models/wordpress.js';
-	import { preferGermanMapLabels } from '#lib/utils/map.js';
+
 	import { Eraser, Search } from '@lucide/svelte';
 	import { LngLat } from 'maplibre-gl';
-	import { FillLayer, GeoJSON, LineLayer, MapLibre, type Map } from 'svelte-maplibre';
+	import type { Map } from 'svelte-maplibre';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -60,12 +60,6 @@
 	let openShg = $state<number | null>(null);
 
 	let userLocation: [number, number] | null = $state(null);
-
-	const centerOfBavaria: [number, number] = [11.431111, 48.7775];
-	const bavariaBounds: [[number, number], [number, number]] = [
-		[5, 44],
-		[18, 54],
-	];
 </script>
 
 <div class="flex w-full flex-col gap-6 lg:h-[calc(100vh-256px)] lg:flex-row">
@@ -121,28 +115,7 @@
 		</div>
 	</div>
 
-	<MapLibre
-		bind:map
-		center={centerOfBavaria}
-		maxBounds={bavariaBounds}
-		zoom={6.5}
-		style="https://tiles.openfreemap.org/styles/bright"
-		onload={preferGermanMapLabels}
-		class="@container/shg-map h-[calc(100vh-256px)] w-full min-w-0 rounded-lg lg:w-2/3"
-	>
-		<GeoJSON id="bavaria-boundary" data={JSON.parse(BavariaGeoJson)}>
-			<LineLayer
-				layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-				paint={{ 'line-color': '#3a2e87', 'line-width': 2 }}
-			/>
-			<FillLayer
-				paint={{
-					'fill-color': '#3a2e87',
-					'fill-opacity': 0.02,
-				}}
-			/>
-		</GeoJSON>
-
+	<BavariaMap bind:map class="@container/shg-map h-[calc(100vh-256px)] w-full min-w-0 rounded-lg lg:w-2/3">
 		{#if userLocation}
 			<UserLocationMarker {userLocation} />
 		{/if}
@@ -160,5 +133,5 @@
 				}
 			/>
 		{/each}
-	</MapLibre>
+	</BavariaMap>
 </div>
