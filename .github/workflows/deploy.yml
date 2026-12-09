@@ -19,14 +19,14 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Set up Node.js and pnpm, install dependencies
         uses: pnpm/setup@v3
         with:
-          version: '12.28.0'
+          version: 12
           runtime: node@24
           cache: true
           require-lockfile: true
