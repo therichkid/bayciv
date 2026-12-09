@@ -7,6 +7,7 @@
 	import { getAddressString } from '#lib/utils/address.js';
 	import { decrypt } from '#lib/utils/crypt.js';
 	import { getRandomTailwindColor } from '#lib/utils/random.js';
+	import { getEmbeddedTaxonomyTerms } from '#lib/utils/taxonomy.js';
 	import { resolve } from '$app/paths';
 	import { Mail, MapPin, Navigation, Phone } from '@lucide/svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
@@ -18,7 +19,7 @@
 	let { shg, ...restProps }: Props = $props();
 
 	let featuredMedia = $derived(shg._embedded?.['wp:featuredmedia']?.[0]);
-	let termGroups = $derived(shg._embedded?.['wp:term'] || []);
+	let terms = $derived(getEmbeddedTaxonomyTerms(shg._embedded, 'gruppenmerkmal'));
 
 	let imageObjectFitClass = $derived.by(() => {
 		if (!featuredMedia?.media_details) {
@@ -56,21 +57,17 @@
 
 			<Card.Description class="min-w-0 text-sm wrap-anywhere text-muted-foreground">
 				<div class="mb-4 flex w-full flex-wrap gap-2">
-					{#each termGroups as termGroup, i (i)}
-						{#each termGroup as term (term.id)}
-							{#if term.taxonomy === 'gruppenmerkmal'}
-								{@const termDisplay = TAXONOMY_DISPLAY_MAP.gruppenmerkmal?.[term.slug]}
-								{@const color = termDisplay?.color || getRandomTailwindColor(term.slug)}
-								{@const Icon = termDisplay?.icon}
+					{#each terms as term (term.id)}
+						{@const termDisplay = TAXONOMY_DISPLAY_MAP.gruppenmerkmal?.[term.slug]}
+						{@const color = termDisplay?.color || getRandomTailwindColor(term.slug)}
+						{@const Icon = termDisplay?.icon}
 
-								<Badge class="bg-{color}-100 h-auto max-w-full py-1 text-{color}-950 whitespace-normal">
-									{#if Icon}
-										<Icon />
-									{/if}
-									{term.name}
-								</Badge>
+						<Badge class="bg-{color}-100 h-auto max-w-full py-1 text-{color}-950 whitespace-normal">
+							{#if Icon}
+								<Icon />
 							{/if}
-						{/each}
+							{term.name}
+						</Badge>
 					{/each}
 				</div>
 

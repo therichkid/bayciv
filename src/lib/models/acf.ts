@@ -19,8 +19,6 @@ export interface WP_REST_API_SHG_ACF {
 	fax: string;
 	homepage: string;
 	region: string;
-	audience: 'Erwachsene' | 'Kinder';
-	meets_online: boolean;
 	other_addresses: null;
 	postal_name: string;
 	postal_address: ACF_Address | null;
@@ -37,7 +35,6 @@ export interface WP_REST_API_Facility_ACF {
 	fax: string;
 	homepage: string;
 	region: string;
-	typ: string;
 }
 
 export interface WP_REST_API_Event_ACF {

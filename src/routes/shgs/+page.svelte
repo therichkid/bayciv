@@ -27,10 +27,7 @@
 		}
 
 		if (selectedTermIds.length) {
-			filtered = filtered.filter((shg) => {
-				const assignedTermIds = shg.gruppenmerkmal || [];
-				return selectedTermIds.every((selected) => assignedTermIds.includes(selected));
-			});
+			filtered = filtered.filter((shg) => selectedTermIds.every((id) => shg.gruppenmerkmal.includes(id)));
 		}
 
 		if (userLocation) {

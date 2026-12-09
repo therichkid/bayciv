@@ -6,6 +6,7 @@
 	import FacilityCard from '#lib/components/facility-card.svelte';
 	import type { WP_REST_API_Facility } from '#lib/models/wordpress.js';
 	import { decodeHtml } from '#lib/utils/html.js';
+	import { getEmbeddedTaxonomyTerms } from '#lib/utils/taxonomy.js';
 	import { MapPin } from '@lucide/svelte';
 
 	let {
@@ -26,8 +27,8 @@
 
 	let { acf } = $derived(facility);
 	let title = $derived(decodeHtml(facility.title.rendered));
-	let type = $derived(facility._embedded?.['wp:term']?.flat().find((term) => term.taxonomy === 'einrichtungstyp'));
-	let iconUrl = $derived(icons[type?.slug ?? acf.typ.trim().toLowerCase()]);
+	let term = $derived(getEmbeddedTaxonomyTerms(facility._embedded, 'einrichtungstyp')[0]);
+	let iconUrl = $derived(term && icons[term.slug]);
 </script>
 
 {#if acf.address && Number.isFinite(acf.address.lng) && Number.isFinite(acf.address.lat)}

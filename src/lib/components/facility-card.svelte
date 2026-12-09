@@ -9,6 +9,7 @@
 	import { getAddressString } from '#lib/utils/address.js';
 	import { decrypt } from '#lib/utils/crypt.js';
 	import { decodeHtml } from '#lib/utils/html.js';
+	import { getEmbeddedTaxonomyTerms } from '#lib/utils/taxonomy.js';
 	import { Globe, Mail, MapPin, Navigation, Phone, Printer } from '@lucide/svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 
@@ -20,9 +21,8 @@
 	let { facility, onShowOnMap, class: className, ...restProps }: Props = $props();
 	let { acf } = $derived(facility);
 	let title = $derived(decodeHtml(facility.title.rendered));
-	let term = $derived(facility._embedded?.['wp:term']?.flat().find((term) => term.taxonomy === 'einrichtungstyp'));
-	let termLabel = $derived(term?.name ?? acf.typ);
-	let termDisplay = $derived(TAXONOMY_DISPLAY_MAP.einrichtungstyp[term?.slug ?? acf.typ.trim().toLowerCase()]);
+	let term = $derived(getEmbeddedTaxonomyTerms(facility._embedded, 'einrichtungstyp')[0]);
+	let termDisplay = $derived(term && TAXONOMY_DISPLAY_MAP.einrichtungstyp[term.slug]);
 	let color = $derived(termDisplay?.color);
 	let Icon = $derived(termDisplay?.icon);
 	let address = $derived(getAddressString(acf.address, acf.address_name));
@@ -46,7 +46,7 @@
 		</Card.Title>
 	</Card.Header>
 	<Card.Content class="min-w-0 text-sm wrap-anywhere text-muted-foreground">
-		{#if termLabel}
+		{#if term}
 			<Badge
 				variant="secondary"
 				class={color && `h-auto max-w-full bg-${color}-100 py-1 whitespace-normal text-${color}-950`}
@@ -54,7 +54,7 @@
 				{#if Icon}
 					<Icon />
 				{/if}
-				{termLabel}
+				{term.name}
 			</Badge>
 		{/if}
 		{#if facility.distanceInMeters !== undefined}

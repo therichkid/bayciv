@@ -4,7 +4,6 @@ CREATE TEMPORARY TABLE acf_field_renames (
     new_name VARCHAR(191) NOT NULL
 );
 INSERT INTO acf_field_renames (old_name, new_name) VALUES
-    ('typ', 'facility_type'),
     ('ausgabe', 'issue'),
     ('beiträge', 'linked_posts');
 
