@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { badgeVariants } from '#lib/components/ui/badge/index.js';
 	import { TAXONOMY_DISPLAY_MAP } from '#lib/constants/taxonomy.js';
-	import { getTaxonomyTerms } from '#lib/taxonomy.svelte.js';
+	import { getTaxonomyTerms, taxonomyState } from '#lib/taxonomy.svelte.js';
 	import { cn } from '#lib/utils.js';
 	import { getRandomTailwindColor } from '#lib/utils/random.js';
 	import { Check } from '@lucide/svelte';
-	import { onMount } from 'svelte';
-	import type { WP_REST_API_Term } from 'wp-types';
+	import LoadingStatus from './loading-status.svelte';
+	import TaxonomySelectorSkeleton from './skeletons/taxonomy-selector-skeleton.svelte';
 
 	interface Props {
 		slug: string;
@@ -16,10 +16,23 @@
 
 	let { slug, selectedTermIds = $bindable([]), onTermIdChange = () => {} }: Props = $props();
 
-	let taxonomyTerms = $state<WP_REST_API_Term[]>([]);
+	let cachedTerms = $derived(taxonomyState.taxonomyTermsBySlug[slug]);
+	let taxonomyTerms = $derived(cachedTerms ? [...cachedTerms].sort((a, b) => a.name.localeCompare(b.name)) : []);
+	let failedSlug = $state<string | null>(null);
+	let loading = $derived(!cachedTerms && failedSlug !== slug);
 
-	onMount(async () => {
-		taxonomyTerms = (await getTaxonomyTerms(slug)).sort((a, b) => a.name.localeCompare(b.name));
+	$effect(() => {
+		const currentSlug = slug;
+		if (cachedTerms) return;
+
+		failedSlug = null;
+		let active = true;
+		void getTaxonomyTerms(currentSlug).catch(() => {
+			if (active) failedSlug = currentSlug;
+		});
+		return () => {
+			active = false;
+		};
 	});
 
 	const toggleTermId = (id: number) => {
@@ -33,27 +46,35 @@
 	};
 </script>
 
-<div class="flex h-full w-full flex-wrap gap-2">
-	{#each taxonomyTerms as term (term.id)}
-		{@const termDisplay = TAXONOMY_DISPLAY_MAP[slug]?.[term.slug]}
-		{@const color = termDisplay?.color || getRandomTailwindColor(term.slug)}
-		{@const Icon = termDisplay?.icon}
+<LoadingStatus {loading} message="Filter werden geladen …" />
 
-		<button
-			data-slot="badge"
-			type="button"
-			class={cn(badgeVariants(), `h-fit bg-${color}-100 py-1 text-${color}-950 hover:bg-${color}-200`)}
-			aria-pressed={selectedTermIds.includes(term.id)}
-			onclick={() => toggleTermId(term.id)}
-		>
-			{#if Icon}
-				<Icon />
-			{/if}
-			{term.name}
-			({term.count})
-			{#if selectedTermIds.includes(term.id)}
-				<Check class="ml-1" strokeWidth={3} />
-			{/if}
-		</button>
-	{/each}
+<div class="flex h-full w-full flex-wrap gap-2" aria-busy={loading}>
+	{#if loading}
+		<TaxonomySelectorSkeleton />
+	{:else if failedSlug === slug && !cachedTerms}
+		<p class="text-sm text-muted-foreground" role="alert">Die Filter konnten nicht geladen werden.</p>
+	{:else}
+		{#each taxonomyTerms as term (term.id)}
+			{@const termDisplay = TAXONOMY_DISPLAY_MAP[slug]?.[term.slug]}
+			{@const color = termDisplay?.color || getRandomTailwindColor(term.slug)}
+			{@const Icon = termDisplay?.icon}
+
+			<button
+				data-slot="badge"
+				type="button"
+				class={cn(badgeVariants(), `h-fit bg-${color}-100 py-1 text-${color}-950 hover:bg-${color}-200`)}
+				aria-pressed={selectedTermIds.includes(term.id)}
+				onclick={() => toggleTermId(term.id)}
+			>
+				{#if Icon}
+					<Icon />
+				{/if}
+				{term.name}
+				({term.count})
+				{#if selectedTermIds.includes(term.id)}
+					<Check class="ml-1" strokeWidth={3} />
+				{/if}
+			</button>
+		{/each}
+	{/if}
 </div>

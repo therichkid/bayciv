@@ -3,18 +3,14 @@ import type { WP_REST_API_Term } from 'wp-types';
 
 export const taxonomyState = $state<{
 	taxonomyTermsBySlug: Record<string, WP_REST_API_Term[]>;
-	isLoading: boolean;
 }>({
 	taxonomyTermsBySlug: {},
-	isLoading: false,
 });
 
 export const getTaxonomyTerms = async (slug: string): Promise<WP_REST_API_Term[]> => {
 	if (taxonomyState.taxonomyTermsBySlug[slug]) {
 		return taxonomyState.taxonomyTermsBySlug[slug];
 	}
-
-	taxonomyState.isLoading = true;
 
 	const url = new SvelteURL(`https://admin.bayciv.de/wp-json/wp/v2/${slug}`);
 	const params = new SvelteURLSearchParams({
@@ -25,10 +21,11 @@ export const getTaxonomyTerms = async (slug: string): Promise<WP_REST_API_Term[]
 	url.search = params.toString();
 
 	const response = await fetch(url);
-	const taxonomyTerms = await response.json();
+	if (!response.ok) throw new Error(`Filter konnten nicht geladen werden (HTTP ${response.status}).`);
 
+	const taxonomyTerms: WP_REST_API_Term[] = await response.json();
+	if (!Array.isArray(taxonomyTerms)) throw new Error('Ungültige Filterdaten.');
 	taxonomyState.taxonomyTermsBySlug[slug] = taxonomyTerms;
-	taxonomyState.isLoading = false;
 
 	return taxonomyTerms;
 };

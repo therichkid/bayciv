@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Custom_WP_REST_API_Posts } from '#lib/models/wordpress.js';
 	import { cn } from '#lib/utils.js';
+	import LoadingStatus from './loading-status.svelte';
 	import PostCard from './post-card.svelte';
-	import LoadingStatus from './skeletons/loading-status.svelte';
 	import PostCardSkeleton from './skeletons/post-card-skeleton.svelte';
 
 	interface Props {

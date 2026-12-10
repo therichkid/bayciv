@@ -13,8 +13,8 @@
 	import { toast } from 'svelte-sonner';
 	import { SvelteURL, SvelteURLSearchParams } from 'svelte/reactivity';
 	import { z } from 'zod';
+	import LoadingStatus from './loading-status.svelte';
 	import FormSkeleton from './skeletons/form-skeleton.svelte';
-	import LoadingStatus from './skeletons/loading-status.svelte';
 	import { Button } from './ui/button';
 
 	let { formId, pageId }: { formId: number; pageId?: number } = $props();

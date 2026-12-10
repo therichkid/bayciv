@@ -2,8 +2,9 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import Footer from '#lib/components/footer.svelte';
 	import BaycivBanner from '#lib/components/images/bayciv-banner.svelte';
+	import LoadingStatus from '#lib/components/loading-status.svelte';
 	import Navigation from '#lib/components/navigation/navigation.svelte';
-	import LoadingStatus from '#lib/components/skeletons/loading-status.svelte';
+	import MapListSkeleton from '#lib/components/skeletons/map-list-skeleton.svelte';
 	import PostArchiveSkeleton from '#lib/components/skeletons/post-archive-skeleton.svelte';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import { navigating, page } from '$app/state';
@@ -14,6 +15,10 @@
 	let enteringArchive = $derived(
 		['/news', '/erfahrungen', '/zahlen-fakten'].some((id) => id === navigating.to?.route.id && id !== page.route.id),
 	);
+	let enteringDirectory = $derived(
+		['/shgs', '/einrichtungen'].some((id) => id === navigating.to?.route.id && id !== page.route.id),
+	);
+	let loading = $derived(enteringArchive || enteringDirectory);
 </script>
 
 <svelte:head>
@@ -33,14 +38,16 @@
 		<Navigation />
 	</header>
 
-	<LoadingStatus loading={enteringArchive} message="Beiträge werden geladen …" />
+	<LoadingStatus {loading} message={enteringDirectory ? 'Verzeichnis wird geladen …' : 'Beiträge werden geladen …'} />
 
-	<main class="flex flex-1 justify-center px-4 py-6 sm:px-8 lg:px-12" aria-busy={enteringArchive}>
-		<div class={enteringArchive ? 'hidden' : 'contents'}>
+	<main class="flex flex-1 justify-center px-4 py-6 sm:px-8 lg:px-12" aria-busy={loading}>
+		<div class={loading ? 'hidden' : 'contents'}>
 			{@render children()}
 		</div>
 		{#if enteringArchive}
 			<PostArchiveSkeleton />
+		{:else if enteringDirectory}
+			<MapListSkeleton />
 		{/if}
 	</main>
 

@@ -7,9 +7,9 @@
 	import { SvelteDate } from 'svelte/reactivity';
 	import EventCarousel from './event-carousel.svelte';
 	import EventList from './event-list.svelte';
+	import LoadingStatus from './loading-status.svelte';
 	import EventCardSkeleton from './skeletons/event-card-skeleton.svelte';
 	import EventListSkeleton from './skeletons/event-list-skeleton.svelte';
-	import LoadingStatus from './skeletons/loading-status.svelte';
 
 	let mainEvents = $state<WP_REST_API_Event[]>([]);
 	let regularEvents = $state<WP_REST_API_Event[]>([]);
