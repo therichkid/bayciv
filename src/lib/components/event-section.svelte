@@ -9,6 +9,7 @@
 	import EventList from './event-list.svelte';
 	import EventCardSkeleton from './skeletons/event-card-skeleton.svelte';
 	import EventListSkeleton from './skeletons/event-list-skeleton.svelte';
+	import LoadingStatus from './skeletons/loading-status.svelte';
 
 	let mainEvents = $state<WP_REST_API_Event[]>([]);
 	let regularEvents = $state<WP_REST_API_Event[]>([]);
@@ -39,16 +40,13 @@
 	});
 </script>
 
+<LoadingStatus {loading} message="Veranstaltungen werden geladen …" />
+
 {#if loading || mainEvents.length > 0}
-	<section aria-labelledby="main-events-heading" class="mb-10">
+	<section aria-labelledby="main-events-heading" aria-busy={loading} class="mb-10">
 		<h3 id="main-events-heading" class="mb-4 text-xl font-semibold">Hauptveranstaltungen</h3>
 		{#if loading}
-			<div
-				class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-				role="status"
-				aria-label="Hauptveranstaltungen werden geladen"
-				aria-busy="true"
-			>
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 				{#each ['', 'hidden sm:block', 'hidden lg:block', 'hidden xl:block'] as visibility, i (i)}
 					<div class={visibility}><EventCardSkeleton /></div>
 				{/each}
@@ -59,7 +57,7 @@
 	</section>
 {/if}
 
-<section aria-labelledby="upcoming-events-heading">
+<section aria-labelledby="upcoming-events-heading" aria-busy={loading}>
 	<div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
 		<h3 id="upcoming-events-heading" class="text-xl font-semibold">Kommende Veranstaltungen</h3>
 		<a

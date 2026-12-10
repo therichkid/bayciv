@@ -3,7 +3,7 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 </script>
 
-<Card.Root class="h-full p-0">
+<Card.Root class="h-full p-0" aria-hidden="true">
 	<div class="h-40 w-full overflow-hidden rounded-t-lg">
 		<Skeleton class="h-full w-full rounded-none" />
 	</div>

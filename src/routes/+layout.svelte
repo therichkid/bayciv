@@ -3,11 +3,17 @@
 	import Footer from '#lib/components/footer.svelte';
 	import BaycivBanner from '#lib/components/images/bayciv-banner.svelte';
 	import Navigation from '#lib/components/navigation/navigation.svelte';
+	import LoadingStatus from '#lib/components/skeletons/loading-status.svelte';
+	import PostArchiveSkeleton from '#lib/components/skeletons/post-archive-skeleton.svelte';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
+	import { navigating, page } from '$app/state';
 	import './layout.css';
 	import './tablepress.css';
 
 	let { children } = $props();
+	let enteringArchive = $derived(
+		['/news', '/erfahrungen', '/zahlen-fakten'].some((id) => id === navigating.to?.route.id && id !== page.route.id),
+	);
 </script>
 
 <svelte:head>
@@ -27,8 +33,15 @@
 		<Navigation />
 	</header>
 
-	<main class="flex flex-1 justify-center px-4 py-6 sm:px-8 lg:px-12">
-		{@render children()}
+	<LoadingStatus loading={enteringArchive} message="Beiträge werden geladen …" />
+
+	<main class="flex flex-1 justify-center px-4 py-6 sm:px-8 lg:px-12" aria-busy={enteringArchive}>
+		<div class={enteringArchive ? 'hidden' : 'contents'}>
+			{@render children()}
+		</div>
+		{#if enteringArchive}
+			<PostArchiveSkeleton />
+		{/if}
 	</main>
 
 	<Footer />

@@ -10,10 +10,11 @@
 	import { getEmptyFormData } from '#lib/form-values.js';
 	import { formState, getForm } from '#lib/form.svelte.js';
 	import type { WP_REST_API_Form_Field } from '#lib/models/wordpress.js';
-	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { SvelteURL, SvelteURLSearchParams } from 'svelte/reactivity';
 	import { z } from 'zod';
+	import FormSkeleton from './skeletons/form-skeleton.svelte';
+	import LoadingStatus from './skeletons/loading-status.svelte';
 	import { Button } from './ui/button';
 
 	let { formId, pageId }: { formId: number; pageId?: number } = $props();
@@ -109,152 +110,173 @@
 		}
 	};
 
-	onMount(() => {
-		getForm(formId);
+	let failedFormId = $state<number | null>(null);
+	let loading = $derived(!formState.byId[formId] && failedFormId !== formId);
+
+	$effect(() => {
+		const id = formId;
+		if (formState.byId[id]) return;
+
+		failedFormId = null;
+		let active = true;
+		void getForm(id).catch(() => {
+			if (active) failedFormId = id;
+		});
+		return () => {
+			active = false;
+		};
 	});
 </script>
 
-{#if Object.keys(formData).length > 0}
-	{@const elements = formState.byId[formId]?.elements ?? []}
+<LoadingStatus {loading} message="Formular wird geladen …" />
 
-	<form method="POST" onsubmit={handleSubmit} novalidate class="max-w-xl space-y-6">
-		{#each elements as element, i (i)}
-			{#if element.type === 'text_block'}
-				<div>{@html element.raw_content}</div>
-			{:else if element.type === 'submit'}
-				<Button type="submit">{element.label}</Button>
-			{:else}
-				<Field.Field>
-					{#if element.label}
-						<Field.Label for={element.name}>{element.label}</Field.Label>
-					{/if}
-					{#if element.type === 'file'}
-						<Input
-							type="file"
-							name={element.name}
-							id={element.name}
-							required={element.required}
-							aria-invalid={formErrors[element.name] ? 'true' : 'false'}
-							onchange={(event) => {
-								formData[element.name] = event.currentTarget.files?.[0];
-								delete formErrors[element.name];
-							}}
-						/>
-					{:else if ['text', 'number', 'date', 'email', 'tel', 'url', 'quiz'].includes(element.type)}
-						<Input
-							type={element.type === 'quiz' ? 'text' : element.type}
-							name={element.name}
-							id={element.name}
-							required={element.required}
-							aria-invalid={formErrors[element.name] ? 'true' : 'false'}
-							bind:value={formData[element.name]}
-							oninput={() => {
-								if (formErrors[element.name]) {
-									delete formErrors[element.name];
-								}
-							}}
-						/>
-					{:else if element.type === 'textarea'}
-						<Textarea
-							name={element.name}
-							id={element.name}
-							rows={5}
-							required={element.required}
-							aria-invalid={formErrors[element.name] ? 'true' : 'false'}
-							bind:value={formData[element.name]}
-							oninput={() => {
-								if (formErrors[element.name]) {
-									delete formErrors[element.name];
-								}
-							}}
-						/>
-					{:else if element.type === 'select'}
-						<Select.Root
-							type={element.multiple ? 'multiple' : 'single'}
-							name={element.multiple ? `${element.name}[]` : element.name}
-							required={element.required}
-							bind:value={formData[element.name]}
-							onValueChange={(value: string | string[]) => {
-								formData = { ...formData, [element.name]: value };
+<div aria-busy={loading}>
+	{#if loading}
+		<FormSkeleton />
+	{:else if !formState.byId[formId]}
+		<p role="alert" class="text-muted-foreground">Das Formular konnte nicht geladen werden.</p>
+	{:else if Object.keys(formData).length > 0}
+		{@const elements = formState.byId[formId]?.elements ?? []}
 
-								if (formErrors[element.name]) {
-									delete formErrors[element.name];
-								}
-							}}
-						>
-							<Select.Trigger
+		<form method="POST" onsubmit={handleSubmit} novalidate class="max-w-xl space-y-6">
+			{#each elements as element, i (i)}
+				{#if element.type === 'text_block'}
+					<div>{@html element.raw_content}</div>
+				{:else if element.type === 'submit'}
+					<Button type="submit">{element.label}</Button>
+				{:else}
+					<Field.Field>
+						{#if element.label}
+							<Field.Label for={element.name}>{element.label}</Field.Label>
+						{/if}
+						{#if element.type === 'file'}
+							<Input
+								type="file"
+								name={element.name}
 								id={element.name}
+								required={element.required}
 								aria-invalid={formErrors[element.name] ? 'true' : 'false'}
-								class="w-full"
-							>
-								{getSelectLabel(element, formData[element.name])}
-							</Select.Trigger>
-							<Select.Content>
-								{#each element.options ?? [] as option, j (j)}
-									<Select.Item value={option.value ?? ''} disabled={!option.value}>{option.label}</Select.Item>
-								{/each}
-							</Select.Content>
-						</Select.Root>
-					{:else if element.type === 'checkbox' || element.type === 'acceptance'}
-						{#each element.options ?? [] as option, j (j)}
-							<div class="flex items-center gap-3">
-								<Checkbox
-									name={element.type === 'acceptance' ? element.name : `${element.name}[]`}
-									value={element.type === 'acceptance' ? '1' : (option.value ?? option.label)}
-									id={`${element.name}-${j}`}
-									required={element.required}
-									aria-invalid={formErrors[element.name] ? 'true' : 'false'}
-									bind:checked={formData[element.name][j]}
-									onCheckedChange={(value: boolean) => {
-										formData = {
-											...formData,
-											[element.name]: formData[element.name].map((v: boolean, idx: number) =>
-												element.multiple ? (idx === j ? value : v) : idx === j ? value : false,
-											),
-										};
-
-										if (formErrors[element.name]) {
-											delete formErrors[element.name];
-										}
-									}}
-								/>
-								<Label for={`${element.name}-${j}`}>{option.label}</Label>
-							</div>
-						{/each}
-					{:else if element.type === 'radio'}
-						<RadioGroup.Root
-							name={element.name}
-							id={element.name}
-							required={element.required}
-							aria-invalid={formErrors[element.name] ? 'true' : 'false'}
-							bind:value={formData[element.name]}
-							onValueChange={(value: string) => {
-								formData = { ...formData, [element.name]: value };
-
-								if (formErrors[element.name]) {
+								onchange={(event) => {
+									formData[element.name] = event.currentTarget.files?.[0];
 									delete formErrors[element.name];
-								}
-							}}
-						>
+								}}
+							/>
+						{:else if ['text', 'number', 'date', 'email', 'tel', 'url', 'quiz'].includes(element.type)}
+							<Input
+								type={element.type === 'quiz' ? 'text' : element.type}
+								name={element.name}
+								id={element.name}
+								required={element.required}
+								aria-invalid={formErrors[element.name] ? 'true' : 'false'}
+								bind:value={formData[element.name]}
+								oninput={() => {
+									if (formErrors[element.name]) {
+										delete formErrors[element.name];
+									}
+								}}
+							/>
+						{:else if element.type === 'textarea'}
+							<Textarea
+								name={element.name}
+								id={element.name}
+								rows={5}
+								required={element.required}
+								aria-invalid={formErrors[element.name] ? 'true' : 'false'}
+								bind:value={formData[element.name]}
+								oninput={() => {
+									if (formErrors[element.name]) {
+										delete formErrors[element.name];
+									}
+								}}
+							/>
+						{:else if element.type === 'select'}
+							<Select.Root
+								type={element.multiple ? 'multiple' : 'single'}
+								name={element.multiple ? `${element.name}[]` : element.name}
+								required={element.required}
+								bind:value={formData[element.name]}
+								onValueChange={(value: string | string[]) => {
+									formData = { ...formData, [element.name]: value };
+
+									if (formErrors[element.name]) {
+										delete formErrors[element.name];
+									}
+								}}
+							>
+								<Select.Trigger
+									id={element.name}
+									aria-invalid={formErrors[element.name] ? 'true' : 'false'}
+									class="w-full"
+								>
+									{getSelectLabel(element, formData[element.name])}
+								</Select.Trigger>
+								<Select.Content>
+									{#each element.options ?? [] as option, j (j)}
+										<Select.Item value={option.value ?? ''} disabled={!option.value}>{option.label}</Select.Item>
+									{/each}
+								</Select.Content>
+							</Select.Root>
+						{:else if element.type === 'checkbox' || element.type === 'acceptance'}
 							{#each element.options ?? [] as option, j (j)}
 								<div class="flex items-center gap-3">
-									<RadioGroup.Item id="{element.name}-{j}" value={option.value ?? ''} />
-									<Label for="{element.name}-{j}">{option.label}</Label>
+									<Checkbox
+										name={element.type === 'acceptance' ? element.name : `${element.name}[]`}
+										value={element.type === 'acceptance' ? '1' : (option.value ?? option.label)}
+										id={`${element.name}-${j}`}
+										required={element.required}
+										aria-invalid={formErrors[element.name] ? 'true' : 'false'}
+										bind:checked={formData[element.name][j]}
+										onCheckedChange={(value: boolean) => {
+											formData = {
+												...formData,
+												[element.name]: formData[element.name].map((v: boolean, idx: number) =>
+													element.multiple ? (idx === j ? value : v) : idx === j ? value : false,
+												),
+											};
+
+											if (formErrors[element.name]) {
+												delete formErrors[element.name];
+											}
+										}}
+									/>
+									<Label for={`${element.name}-${j}`}>{option.label}</Label>
 								</div>
 							{/each}
-						</RadioGroup.Root>
-					{/if}
-					{#if formErrors[element.name]}
-						{#each formErrors[element.name].errors as error, j (j)}
-							<Field.Error>{error}</Field.Error>
-						{/each}
-					{/if}
-				</Field.Field>
-			{/if}
-		{/each}
+						{:else if element.type === 'radio'}
+							<RadioGroup.Root
+								name={element.name}
+								id={element.name}
+								required={element.required}
+								aria-invalid={formErrors[element.name] ? 'true' : 'false'}
+								bind:value={formData[element.name]}
+								onValueChange={(value: string) => {
+									formData = { ...formData, [element.name]: value };
 
-		{#if !hasSubmitButton}
-			<Button type="submit" size="lg">Absenden</Button>
-		{/if}
-	</form>
-{/if}
+									if (formErrors[element.name]) {
+										delete formErrors[element.name];
+									}
+								}}
+							>
+								{#each element.options ?? [] as option, j (j)}
+									<div class="flex items-center gap-3">
+										<RadioGroup.Item id="{element.name}-{j}" value={option.value ?? ''} />
+										<Label for="{element.name}-{j}">{option.label}</Label>
+									</div>
+								{/each}
+							</RadioGroup.Root>
+						{/if}
+						{#if formErrors[element.name]}
+							{#each formErrors[element.name].errors as error, j (j)}
+								<Field.Error>{error}</Field.Error>
+							{/each}
+						{/if}
+					</Field.Field>
+				{/if}
+			{/each}
+
+			{#if !hasSubmitButton}
+				<Button type="submit" size="lg">Absenden</Button>
+			{/if}
+		</form>
+	{/if}
+</div>

@@ -3,28 +3,23 @@ import { SvelteURL } from 'svelte/reactivity';
 
 export const formState = $state<{
 	byId: Record<string, WP_REST_API_Form>;
-	isLoading: boolean;
 }>({
 	byId: {},
-	isLoading: false,
 });
 
-export const getForm = async (id: number): Promise<WP_REST_API_Form | null> => {
+export const getForm = async (id: number): Promise<WP_REST_API_Form> => {
 	if (formState.byId[id]) {
 		return formState.byId[id];
 	}
 
-	formState.isLoading = true;
-
 	const url = new SvelteURL(`https://admin.bayciv.de/wp-json/custom/v1/forms/${id}`);
 
 	const response = await fetch(url);
-	const data = await response.json();
+	if (!response.ok) throw new Error(`Formular konnte nicht geladen werden (HTTP ${response.status}).`);
 
-	if (data) {
-		formState.byId[id] = data;
-	}
-	formState.isLoading = false;
+	const data: WP_REST_API_Form = await response.json();
+	if (!Array.isArray(data?.elements)) throw new Error('Ungültige Formulardaten.');
+	formState.byId[id] = data;
 
 	return data;
 };

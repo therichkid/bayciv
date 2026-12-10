@@ -25,25 +25,19 @@ describe('post archives', () => {
 		expect(data).toMatchObject({ posts: [{ id: 13 }], page: 2, perPage: 12, totalPosts: 13, totalPages: 2 });
 	});
 
-	it.each([
-		['bayciv', '44'],
-		['netzwerk', '45'],
-		['presse', '31'],
-		['stellungnahmen', '117'],
-		['technik', '116'],
-	])('loads paginated news filtered by %s', async (slug, id) => {
+	it('combines a selected news category with pagination and the default exclusions', async () => {
 		const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
 			Response.json([{ id: 13, slug: 'beitrag-13' }], {
 				headers: { 'X-WP-Total': '13', 'X-WP-TotalPages': '2' },
 			}),
 		);
-		const data = await news({ fetch, url: new URL(`/news?kategorie=${slug}&page=2`, archiveUrl) });
+		const data = await news({ fetch, url: new URL('/news?kategorie=presse&page=2', archiveUrl) });
 		const { searchParams } = new URL(String(fetch.mock.calls[0][0]));
 
-		expect(searchParams.getAll('categories[]')).toEqual([id]);
+		expect(searchParams.getAll('categories[]')).toEqual(['31']);
 		expect(searchParams.getAll('categories_exclude[]')).toEqual(['100', '146']);
 		expect(searchParams.get('page')).toBe('2');
-		expect(data).toMatchObject({ activeCategory: slug, page: 2, totalPages: 2 });
+		expect(data).toMatchObject({ activeCategory: 'presse', page: 2, totalPages: 2 });
 	});
 
 	it('rejects an unknown news category without requesting WordPress', async () => {

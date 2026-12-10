@@ -27,7 +27,7 @@ describe('getEvents', () => {
 		expect(params.get('_embed')).toBe(isMainEvent ? 'wp:term,wp:featuredmedia' : 'wp:term');
 	});
 
-	it('keeps main, regular and unfiltered results in separate caches', async () => {
+	it('keeps concurrent main, regular and unfiltered requests and their caches separate', async () => {
 		const fetchMock = vi
 			.fn<(input: RequestInfo | URL) => Promise<Response>>()
 			.mockResolvedValueOnce(response([event(1, '2026-03-01')]))
@@ -35,10 +35,13 @@ describe('getEvents', () => {
 			.mockResolvedValueOnce(response([event(3, '2026-03-01')]));
 		vi.stubGlobal('fetch', fetchMock);
 
-		expect((await getEvents(from, undefined, 1, true)).events[0].id).toBe(1);
-		expect((await getEvents(from, undefined, 1, false)).events[0].id).toBe(2);
-		expect((await getEvents(from)).events[0].id).toBe(3);
-		expect((await getEvents(from, undefined, 1, true)).events[0].id).toBe(1);
+		const requestEventIds = async () => {
+			const pages = await Promise.all([true, false, undefined].map((filter) => getEvents(from, undefined, 1, filter)));
+			return pages.map(({ events }) => events[0].id);
+		};
+
+		expect(await requestEventIds()).toEqual([1, 2, 3]);
+		expect(await requestEventIds()).toEqual([1, 2, 3]);
 		expect(fetchMock).toHaveBeenCalledTimes(3);
 		expect(new URL(fetchMock.mock.calls[2][0].toString()).searchParams.has('is_main_event')).toBe(false);
 	});
@@ -63,22 +66,6 @@ describe('getEvents', () => {
 		vi.stubGlobal('fetch', fetchMock);
 		await expect(getEvents(from)).rejects.toThrow('HTTP 500');
 		await getEvents(from);
-		expect(fetchMock).toHaveBeenCalledTimes(2);
-	});
-
-	it('keeps concurrent main and regular event requests separate', async () => {
-		const fetchMock = vi
-			.fn()
-			.mockResolvedValueOnce(response([event(1, '2026-03-01')]))
-			.mockResolvedValueOnce(response([event(2, '2026-03-01')]));
-		vi.stubGlobal('fetch', fetchMock);
-
-		const [main, regular] = await Promise.all([
-			getEvents(from, undefined, 1, true),
-			getEvents(from, undefined, 1, false),
-		]);
-		expect(main.events[0].id).toBe(1);
-		expect(regular.events[0].id).toBe(2);
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 	});
 });

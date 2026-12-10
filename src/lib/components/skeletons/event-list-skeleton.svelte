@@ -2,7 +2,7 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 </script>
 
-<div class="divide-y rounded-lg border" role="status" aria-label="Veranstaltungen werden geladen" aria-busy="true">
+<div class="divide-y rounded-lg border" aria-hidden="true">
 	{#each Array(3) as _, i (i)}
 		<div class="flex items-center gap-4 px-4 py-4 sm:gap-6">
 			<div class="flex w-14 shrink-0 flex-col items-center gap-2">
