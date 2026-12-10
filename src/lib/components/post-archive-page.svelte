@@ -3,12 +3,12 @@
 	import * as Pagination from '#lib/components/ui/pagination/index.js';
 	import type { PostArchiveData } from '#lib/post-archives.js';
 	import { goto } from '$app/navigation';
-
 	import { page } from '$app/state';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
+	import type { Snippet } from 'svelte';
 	import { SvelteURL } from 'svelte/reactivity';
 
-	let { data }: { data: PostArchiveData } = $props();
+	let { data, filters }: { data: PostArchiveData; filters?: Snippet } = $props();
 
 	function changePage(value: number) {
 		if (value === data.page) return;
@@ -27,6 +27,7 @@
 
 <div class="w-full max-w-6xl min-w-0">
 	<h1 class="mt-6 mb-4 text-2xl font-semibold sm:mt-12 sm:mb-8 sm:text-3xl">{data.title}</h1>
+	{@render filters?.()}
 	<PostList posts={data.posts} />
 
 	{#if data.totalPages > 1}

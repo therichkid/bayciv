@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { getEvents } from '#lib/event.svelte.js';
 	import type { WP_REST_API_Event } from '#lib/models/wordpress.js';
-
 	import { resolve } from '$app/paths';
 	import { ArrowRight } from '@lucide/svelte';
 	import { onMount } from 'svelte';
