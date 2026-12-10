@@ -47,7 +47,7 @@
 		</Sheet.Trigger>
 		<a
 			href={resolve('/')}
-			aria-label="BayCIV – Startseite"
+			aria-label="BayCIV - Startseite"
 			class="flex min-h-11 items-center gap-2 rounded-lg px-2 text-xl font-bold hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
 		>
 			<BaycivIcon size={24} color="currentColor" />

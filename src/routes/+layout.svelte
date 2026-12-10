@@ -38,7 +38,7 @@
 		<Navigation />
 	</header>
 
-	<LoadingStatus {loading} message={enteringDirectory ? 'Verzeichnis wird geladen …' : 'Beiträge werden geladen …'} />
+	<LoadingStatus {loading} message={enteringDirectory ? 'Verzeichnis wird geladen...' : 'Beiträge werden geladen...'} />
 
 	<main class="flex flex-1 justify-center px-4 py-6 sm:px-8 lg:px-12" aria-busy={loading}>
 		<div class={loading ? 'hidden' : 'contents'}>

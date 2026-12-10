@@ -46,7 +46,7 @@
 		<NavigationMenu.Item>
 			<NavigationMenu.Link>
 				{#snippet child()}
-					<a href={resolve('/')} class={navigationMenuTriggerStyle()} aria-label="BayCIV – Startseite">
+					<a href={resolve('/')} class={navigationMenuTriggerStyle()} aria-label="BayCIV - Startseite">
 						<BaycivIcon size={24} />
 					</a>
 				{/snippet}

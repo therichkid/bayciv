@@ -13,19 +13,20 @@
 	import { toast } from 'svelte-sonner';
 	import { SvelteURL, SvelteURLSearchParams } from 'svelte/reactivity';
 	import { z } from 'zod';
+	import LoadError from './load-error.svelte';
 	import LoadingStatus from './loading-status.svelte';
 	import FormSkeleton from './skeletons/form-skeleton.svelte';
 	import { Button } from './ui/button';
 
 	let { formId, pageId }: { formId: number; pageId?: number } = $props();
+	let form = $derived(formState.byId[formId]);
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	let formData = $state<Record<string, any>>({});
 
 	$effect(() => {
-		if (formState.byId[formId]) {
-			formData = getEmptyFormData(formState.byId[formId].elements);
-		}
+		formData = form ? getEmptyFormData(form.elements) : {};
+		formErrors = {};
 	});
 
 	let formErrors = $state<Record<string, { errors: string[] }>>({});
@@ -111,16 +112,18 @@
 	};
 
 	let failedFormId = $state<number | null>(null);
-	let loading = $derived(!formState.byId[formId] && failedFormId !== formId);
+	let loadAttempt = $state(0);
+	let loading = $derived(!form && failedFormId !== formId);
 
 	$effect(() => {
 		const id = formId;
-		if (formState.byId[id]) return;
+		const attempt = loadAttempt;
+		if (form) return;
 
 		failedFormId = null;
 		let active = true;
 		void getForm(id).catch(() => {
-			if (active) failedFormId = id;
+			if (active && loadAttempt === attempt) failedFormId = id;
 		});
 		return () => {
 			active = false;
@@ -128,18 +131,14 @@
 	});
 </script>
 
-<LoadingStatus {loading} message="Formular wird geladen …" />
+<LoadingStatus {loading} message="Formular wird geladen..." />
 
 <div aria-busy={loading}>
 	{#if loading}
 		<FormSkeleton />
-	{:else if !formState.byId[formId]}
-		<p role="alert" class="text-muted-foreground">Das Formular konnte nicht geladen werden.</p>
-	{:else if Object.keys(formData).length > 0}
-		{@const elements = formState.byId[formId]?.elements ?? []}
-
+	{:else if form && Object.keys(formData).length > 0}
 		<form method="POST" onsubmit={handleSubmit} novalidate class="max-w-xl space-y-6">
-			{#each elements as element, i (i)}
+			{#each form.elements as element, i (i)}
 				{#if element.type === 'text_block'}
 					<div>{@html element.raw_content}</div>
 				{:else if element.type === 'submit'}
@@ -278,5 +277,9 @@
 				<Button type="submit" size="lg">Absenden</Button>
 			{/if}
 		</form>
+	{:else if form}
+		<p class="text-sm text-muted-foreground">Keine Formularfelder verfügbar.</p>
+	{:else}
+		<LoadError message="Das Formular konnte nicht geladen werden." onretry={() => (loadAttempt += 1)} />
 	{/if}
 </div>

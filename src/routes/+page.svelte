@@ -10,17 +10,20 @@
 
 	const POST_LIMIT = 8;
 	let posts = $state<Custom_WP_REST_API_Posts>([]);
-	let loadingPosts = $state(true);
-	let postLoadFailed = $state(false);
+	let status = $state<'loading' | 'success' | 'error'>('loading');
 
-	onMount(async () => {
+	async function loadPosts() {
+		status = 'loading';
 		try {
 			posts = (await getPosts({ perPage: POST_LIMIT })).posts;
+			status = 'success';
 		} catch {
-			postLoadFailed = true;
-		} finally {
-			loadingPosts = false;
+			status = 'error';
 		}
+	}
+
+	onMount(() => {
+		void loadPosts();
 	});
 </script>
 
@@ -30,11 +33,15 @@
 
 <div class="w-full max-w-6xl min-w-0">
 	<h2 class="mt-6 mb-4 text-2xl font-semibold sm:mt-12 sm:mb-8 sm:text-3xl">Neuigkeiten</h2>
-	{#if postLoadFailed}
-		<p class="text-muted-foreground">Die Beiträge konnten nicht geladen werden.</p>
-	{:else}
-		<PostList {posts} loading={loadingPosts} skeletonCount={POST_LIMIT} class="xl:grid-cols-4" />
-	{/if}
+	<PostList
+		{posts}
+		loading={status === 'loading'}
+		loadError={status === 'error'
+			? { message: 'Die Beiträge konnten nicht geladen werden.', onretry: loadPosts }
+			: undefined}
+		skeletonCount={POST_LIMIT}
+		class="xl:grid-cols-4"
+	/>
 
 	<div class="mt-6 flex justify-end">
 		<Button href={resolve('/news')} size="lg" aria-label="Alle Neuigkeiten">

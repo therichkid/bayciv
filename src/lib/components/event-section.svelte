@@ -7,57 +7,60 @@
 	import { SvelteDate } from 'svelte/reactivity';
 	import EventCarousel from './event-carousel.svelte';
 	import EventList from './event-list.svelte';
+	import LoadError from './load-error.svelte';
 	import LoadingStatus from './loading-status.svelte';
 	import EventCardSkeleton from './skeletons/event-card-skeleton.svelte';
 	import EventListSkeleton from './skeletons/event-list-skeleton.svelte';
 
-	let mainEvents = $state<WP_REST_API_Event[]>([]);
-	let regularEvents = $state<WP_REST_API_Event[]>([]);
-	let loading = $state(true);
-	let failed = $state(false);
+	type EventState = { status: 'loading' | 'error' } | { status: 'success'; events: WP_REST_API_Event[] };
+
+	let lists = $state<{ main: EventState; upcoming: EventState }>({
+		main: { status: 'loading' },
+		upcoming: { status: 'loading' },
+	});
+	let loading = $derived(lists.main.status === 'loading' || lists.upcoming.status === 'loading');
+	let mounted = false;
+
+	async function loadEvents(list: keyof typeof lists) {
+		lists[list] = { status: 'loading' };
+		try {
+			const { events } = await getEvents(new SvelteDate(), undefined, 1, list === 'main');
+			if (mounted) lists[list] = { status: 'success', events };
+		} catch {
+			if (mounted) lists[list] = { status: 'error' };
+		}
+	}
 
 	onMount(() => {
-		let cancelled = false;
-
-		const loadEvents = async () => {
-			const from = new SvelteDate();
-			const [main, regular] = await Promise.allSettled([
-				getEvents(from, undefined, 1, true),
-				getEvents(from, undefined, 1, false),
-			]);
-			if (cancelled) return;
-
-			if (main.status === 'fulfilled') mainEvents = main.value.events;
-			if (regular.status === 'fulfilled') regularEvents = regular.value.events;
-			failed = main.status === 'rejected' || regular.status === 'rejected';
-			loading = false;
-		};
-
-		void loadEvents();
+		mounted = true;
+		void loadEvents('main');
+		void loadEvents('upcoming');
 		return () => {
-			cancelled = true;
+			mounted = false;
 		};
 	});
 </script>
 
-<LoadingStatus {loading} message="Veranstaltungen werden geladen …" />
+<LoadingStatus {loading} message="Veranstaltungen werden geladen..." />
 
-{#if loading || mainEvents.length > 0}
-	<section aria-labelledby="main-events-heading" aria-busy={loading} class="mb-10">
-		<h3 id="main-events-heading" class="mb-4 text-xl font-semibold">Hauptveranstaltungen</h3>
-		{#if loading}
-			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-				{#each ['', 'hidden sm:block', 'hidden lg:block', 'hidden xl:block'] as visibility, i (i)}
-					<div class={visibility}><EventCardSkeleton /></div>
-				{/each}
-			</div>
-		{:else}
-			<EventCarousel events={mainEvents} />
-		{/if}
-	</section>
-{/if}
+<section aria-labelledby="main-events-heading" aria-busy={lists.main.status === 'loading'} class="mb-10">
+	<h3 id="main-events-heading" class="mb-4 text-xl font-semibold">Hauptveranstaltungen</h3>
+	{#if lists.main.status === 'loading'}
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+			{#each ['', 'hidden sm:block', 'hidden lg:block', 'hidden xl:block'] as visibility, i (i)}
+				<div class={visibility}><EventCardSkeleton /></div>
+			{/each}
+		</div>
+	{:else if lists.main.status === 'success' && lists.main.events.length > 0}
+		<EventCarousel events={lists.main.events} />
+	{:else if lists.main.status === 'success'}
+		<p class="text-sm text-muted-foreground">Derzeit sind keine Hauptveranstaltungen angekündigt.</p>
+	{:else}
+		<LoadError message="Die Hauptveranstaltungen konnten nicht geladen werden." onretry={() => loadEvents('main')} />
+	{/if}
+</section>
 
-<section aria-labelledby="upcoming-events-heading" aria-busy={loading}>
+<section aria-labelledby="upcoming-events-heading" aria-busy={lists.upcoming.status === 'loading'}>
 	<div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
 		<h3 id="upcoming-events-heading" class="text-xl font-semibold">Kommende Veranstaltungen</h3>
 		<a
@@ -69,17 +72,16 @@
 		</a>
 	</div>
 
-	{#if failed}
-		<p role="alert" class="mb-4 text-sm text-muted-foreground">
-			Die Veranstaltungen konnten nicht vollständig geladen werden. Bitte versuchen Sie es später erneut.
-		</p>
-	{/if}
-
-	{#if regularEvents.length > 0}
-		<EventList events={regularEvents.slice(0, 6)} />
-	{:else if loading}
+	{#if lists.upcoming.status === 'loading'}
 		<EventListSkeleton />
-	{:else if !failed}
+	{:else if lists.upcoming.status === 'success' && lists.upcoming.events.length > 0}
+		<EventList events={lists.upcoming.events.slice(0, 6)} />
+	{:else if lists.upcoming.status === 'success'}
 		<p class="text-sm text-muted-foreground">Derzeit sind keine weiteren Veranstaltungen angekündigt.</p>
+	{:else}
+		<LoadError
+			message="Die kommenden Veranstaltungen konnten nicht geladen werden."
+			onretry={() => loadEvents('upcoming')}
+		/>
 	{/if}
 </section>
