@@ -3,6 +3,8 @@
 	import MapSkeleton from '#lib/components/skeletons/map-skeleton.svelte';
 	import { cn } from '#lib/utils.js';
 	import { preferGermanMapLabels } from '#lib/utils/map.js';
+	import { setWorkerUrl } from 'maplibre-gl';
+	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 	import type { Snippet } from 'svelte';
 	import { FillLayer, GeoJSON, LineLayer, MapLibre, NavigationControl, type Map } from 'svelte-maplibre';
 	import LoadError from './load-error.svelte';
@@ -13,6 +15,8 @@
 		class?: string;
 		children?: Snippet;
 	}
+
+	setWorkerUrl(workerUrl);
 
 	let { map = $bindable(), class: className, children }: Props = $props();
 	let status = $state<'loading' | 'ready' | 'error'>('loading');
@@ -55,6 +59,7 @@
 				zoom={6.5}
 				style="https://tiles.openfreemap.org/styles/bright"
 				onload={handleLoad}
+				onerror={() => (status = 'error')}
 				class="@container/bavaria-map h-full w-full"
 			>
 				<GeoJSON id="bavaria-boundary" data={boundary}>
