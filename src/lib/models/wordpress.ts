@@ -2,6 +2,7 @@ import type { WP_REST_API_Page, WP_REST_API_Post } from 'wp-types';
 import type {
 	WP_REST_API_Event_ACF,
 	WP_REST_API_Facility_ACF,
+	WP_REST_API_Magazine_ACF,
 	WP_REST_API_Page_ACF,
 	WP_REST_API_Post_ACF,
 	WP_REST_API_SHG_ACF,
@@ -18,6 +19,12 @@ export type Custom_WP_REST_API_Post = WP_REST_API_Post & {
 	acf: WP_REST_API_Post_ACF;
 };
 export type Custom_WP_REST_API_Posts = Custom_WP_REST_API_Post[];
+
+export type WP_REST_API_Magazine = Pick<WP_REST_API_Post, 'id' | 'slug' | 'title'> & {
+	_embedded?: WP_REST_API_Embedded;
+	acf: WP_REST_API_Magazine_ACF;
+};
+export type WP_REST_API_Magazines = WP_REST_API_Magazine[];
 
 export type WP_REST_API_Event = WP_REST_API_Post & {
 	_embedded: WP_REST_API_Embedded;

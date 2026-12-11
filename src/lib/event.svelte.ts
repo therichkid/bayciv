@@ -9,7 +9,9 @@ interface EventMeta {
 	totalPages: number;
 }
 
+const EVENTS_URL = 'https://admin.bayciv.de/wp-json/custom/v1/events';
 const PER_PAGE = 20;
+
 export const eventState = {
 	byDate: new SvelteMap<DateKey, { events: SvelteMap<PageNumber, WP_REST_API_Events> } & EventMeta>(),
 };
@@ -40,7 +42,7 @@ export const getEvents = async (
 		};
 	}
 
-	const url = new SvelteURL('https://admin.bayciv.de/wp-json/custom/v1/events');
+	const url = new SvelteURL(EVENTS_URL);
 	const params = new SvelteURLSearchParams({
 		per_page: PER_PAGE.toString(),
 		page: page.toString(),
@@ -61,7 +63,7 @@ export const getEvents = async (
 
 	const response = await fetch(url);
 	if (!response.ok) {
-		throw new Error(`Failed to load events: HTTP ${response.status}`);
+		throw new Error(`Veranstaltungen konnten nicht geladen werden (HTTP ${response.status}).`);
 	}
 
 	const totalEvents = response.headers.get('X-WP-Total');

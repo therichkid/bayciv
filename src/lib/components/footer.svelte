@@ -8,7 +8,6 @@
 	import { page } from '$app/state';
 	import { Mail, MapPin, Phone, UserShield } from '@lucide/svelte';
 	import { footerNavigation, getNavigationLinkState } from './navigation/navigation.js';
-	import { Separator } from './ui/separator';
 
 	const currentYear = new Date().getFullYear();
 </script>
@@ -50,10 +49,6 @@
 				</a>
 			</div>
 		</div>
-	</div>
-
-	<div class="mt-8 mb-4">
-		<Separator />
 	</div>
 
 	<div class="mb-8 flex flex-col items-center gap-4">

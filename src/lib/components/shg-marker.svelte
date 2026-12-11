@@ -29,7 +29,7 @@
 				{#if logoUrl && logoUrl !== failedLogoUrl}
 					<img
 						src={logoUrl}
-						alt=""
+						alt={`Logo der Selbsthilfegruppe ${shg.title.rendered}`}
 						class="h-full w-full rounded-lg object-contain"
 						onerror={() => (failedLogoUrl = logoUrl)}
 					/>

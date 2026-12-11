@@ -1,6 +1,7 @@
 <script lang="ts">
 	import * as Card from '#lib/components/ui/card/index.js';
 	import type { Custom_WP_REST_API_Post } from '#lib/models/wordpress.js';
+	import { getImageSrcset } from '#lib/utils/image.js';
 	import { getGroupNames } from '#lib/utils/shg.js';
 	import { resolve } from '$app/paths';
 	import { ArrowRight } from '@lucide/svelte';
@@ -35,6 +36,7 @@
 			{#if imageSrc}
 				<img
 					src={imageSrc}
+					srcset={getImageSrcset(featuredMedia)}
 					alt={featuredMedia?.alt_text || featuredMedia?.caption?.rendered || post.title.rendered}
 					class="h-full w-full object-cover"
 				/>

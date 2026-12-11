@@ -1,6 +1,7 @@
 import { SvelteURL, SvelteURLSearchParams } from 'svelte/reactivity';
 import type { WP_REST_API_Facilities } from './models/wordpress';
 
+const FACILITIES_URL = 'https://admin.bayciv.de/wp-json/wp/v2/einrichtungen';
 const PER_PAGE = 100;
 
 export const facilityState = $state<{
@@ -16,7 +17,7 @@ export const getFacilities = async (): Promise<WP_REST_API_Facilities> => {
 
 	facilityState.isLoading = true;
 
-	const url = new SvelteURL('https://admin.bayciv.de/wp-json/wp/v2/einrichtungen');
+	const url = new SvelteURL(FACILITIES_URL);
 	const params = new SvelteURLSearchParams({
 		_embed: 'true',
 		per_page: PER_PAGE.toString(),
@@ -30,7 +31,7 @@ export const getFacilities = async (): Promise<WP_REST_API_Facilities> => {
 			if (page > 1) url.searchParams.set('page', page.toString());
 			const response = await fetch(url);
 			if (!response.ok) {
-				throw new Error(`Failed to load facilities (page ${page}): HTTP ${response.status}`);
+				throw new Error(`Einrichtungen konnten nicht geladen werden (Seite ${page}, HTTP ${response.status}).`);
 			}
 			if (page === 1) {
 				totalPages = Number(response.headers.get('X-WP-TotalPages')) || 1;

@@ -2,7 +2,7 @@ import { createPostArchiveLoad } from '#lib/post-archives.js';
 import { NEWS_CATEGORIES, POST_CATEGORIES } from '#lib/post-categories.js';
 import { error, type LoadEvent } from '@sveltejs/kit';
 
-export async function load(event: Pick<LoadEvent, 'url' | 'fetch'>) {
+export async function load(event: Pick<LoadEvent, 'url'>) {
 	const slug = event.url.searchParams.get('kategorie');
 	const category = Object.entries(NEWS_CATEGORIES).find(([key]) => key === slug)?.[1];
 	if (slug !== null && !category) error(404, 'Diese News-Kategorie gibt es nicht.');

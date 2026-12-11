@@ -8,9 +8,14 @@ export interface WP_REST_API_Post_ACF {
 	images: number[] | '';
 }
 
+export interface WP_REST_API_Magazine_ACF {
+	ausgabe: string;
+	beitraege: number[] | '';
+}
+
 export interface WP_REST_API_SHG_ACF {
 	address_name: string;
-	address: ACF_Address | false;
+	address: ACF_Address | null;
 	email: string;
 	instagram: string;
 	facebook: string;
@@ -19,14 +24,14 @@ export interface WP_REST_API_SHG_ACF {
 	fax: string;
 	homepage: string;
 	region: string;
-	other_addresses: null;
+	other_addresses: { address_name: string; address: ACF_Address | null }[] | null;
 	postal_name: string;
 	postal_address: ACF_Address | null;
 }
 
 export interface WP_REST_API_Facility_ACF {
 	address_name: string;
-	address: ACF_Address | false;
+	address: ACF_Address;
 	email: string;
 	instagram: string;
 	facebook: string;

@@ -8,7 +8,7 @@ export const load: PageLoad = async ({ params }) => {
 	const page = await getPage(slug);
 
 	if (!page) {
-		error(404, 'Not found');
+		error(404, 'Diese Seite existiert nicht.');
 	}
 
 	return { page };

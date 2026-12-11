@@ -1,6 +1,7 @@
 import { SvelteURL, SvelteURLSearchParams } from 'svelte/reactivity';
 import type { WP_REST_API_SHG, WP_REST_API_SHGs } from './models/wordpress';
 
+const SHGS_URL = 'https://admin.bayciv.de/wp-json/wp/v2/shgs';
 const PER_PAGE = 100;
 
 export const shgState = $state<{
@@ -20,7 +21,7 @@ export const getShgs = async (): Promise<WP_REST_API_SHGs> => {
 
 	shgState.isLoading = true;
 
-	const url = new SvelteURL('https://admin.bayciv.de/wp-json/wp/v2/shgs');
+	const url = new SvelteURL(SHGS_URL);
 	const params = new SvelteURLSearchParams({
 		per_page: PER_PAGE.toString(),
 		_embed: 'true',
@@ -34,7 +35,7 @@ export const getShgs = async (): Promise<WP_REST_API_SHGs> => {
 			url.searchParams.set('page', page.toString());
 			const response = await fetch(url);
 			if (!response.ok) {
-				throw new Error(`Failed to load self-help groups (page ${page}): HTTP ${response.status}`);
+				throw new Error(`Selbsthilfegruppen konnten nicht geladen werden (Seite ${page}, HTTP ${response.status}).`);
 			}
 			if (page === 1) {
 				totalPages = Number(response.headers.get('X-WP-TotalPages')) || 1;
@@ -63,21 +64,25 @@ export const getShg = async (slug: string): Promise<WP_REST_API_SHG | null> => {
 
 	shgState.isLoading = true;
 
-	const url = new SvelteURL(`https://admin.bayciv.de/wp-json/wp/v2/shgs`);
+	const url = new SvelteURL(SHGS_URL);
 	const params = new SvelteURLSearchParams({
 		slug,
 		_embed: 'true',
 	});
 	url.search = params.toString();
 
-	const response = await fetch(url);
-	const data = await response.json();
-	const shg = data[0] || null;
-
-	if (shg) {
-		shgState.bySlug[slug] = shg;
+	try {
+		const response = await fetch(url);
+		if (!response.ok) {
+			throw new Error(`Selbsthilfegruppe konnte nicht geladen werden (HTTP ${response.status}).`);
+		}
+		const data = await response.json();
+		const shg = data[0] || null;
+		if (shg) {
+			shgState.bySlug[slug] = shg;
+		}
+		return shg;
+	} finally {
+		shgState.isLoading = false;
 	}
-	shgState.isLoading = false;
-
-	return shg;
 };

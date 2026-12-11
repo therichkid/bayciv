@@ -17,9 +17,9 @@
 	<title>{title} - BayCIV</title>
 </svelte:head>
 
-<section class="w-full max-w-3xl space-y-4 py-8 sm:py-12" aria-labelledby="error-heading" lang="de">
+<section class="w-full max-w-3xl space-y-4 py-8" aria-labelledby="error-heading" lang="de">
 	<p class="text-sm font-medium text-muted-foreground">Fehler {page.status}</p>
-	<h1 id="error-heading" class="text-2xl font-semibold sm:text-3xl">{title}</h1>
+	<h1 id="error-heading" class="text-2xl font-semibold">{title}</h1>
 
 	{#if page.status === 404}
 		<p class="text-sm text-muted-foreground" role="alert">{message}</p>

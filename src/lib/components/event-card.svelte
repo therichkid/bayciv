@@ -2,6 +2,7 @@
 	import * as Card from '#lib/components/ui/card/index.js';
 	import type { WP_REST_API_Event } from '#lib/models/wordpress.js';
 	import { getAddressString } from '#lib/utils/address.js';
+	import { getImageSrcset } from '#lib/utils/image.js';
 	import { getGroupNames } from '#lib/utils/shg.js';
 	import { resolve } from '$app/paths';
 	import { ArrowRight, Clock, MapPin, Users } from '@lucide/svelte';
@@ -29,6 +30,7 @@
 			{#if featuredMedia?.source_url}
 				<img
 					src={featuredMedia.media_details?.sizes?.medium?.source_url || featuredMedia.source_url}
+					srcset={getImageSrcset(featuredMedia)}
 					alt={featuredMedia.alt_text || ''}
 					class="h-full w-full object-cover"
 				/>

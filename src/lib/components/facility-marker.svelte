@@ -35,7 +35,13 @@
 	<BavariaMapMarker lngLat={[acf.address.lng, acf.address.lat]} label={title} {active} bind:open>
 		{#snippet icon()}
 			{#if iconUrl}
-				<img src={iconUrl} alt="" width="40" height="62" class="h-15 w-auto" />
+				<img
+					src={iconUrl}
+					alt={`Logo der Einrichtung ${facility.title.rendered}`}
+					width="40"
+					height="62"
+					class="h-15 w-auto"
+				/>
 			{:else}
 				<MapPin class="size-12 text-primary" aria-hidden="true" />
 			{/if}

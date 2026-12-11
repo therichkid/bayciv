@@ -27,7 +27,7 @@
 </svelte:head>
 
 <div class="w-full max-w-6xl min-w-0">
-	<h1 class="mt-6 mb-4 text-2xl font-semibold sm:mt-12 sm:mb-8 sm:text-3xl">{data.title}</h1>
+	<h1 class="mt-6 mb-4 text-2xl font-semibold">{data.title}</h1>
 	{@render filters?.()}
 	<PostList posts={data.posts} {loading} skeletonCount={data.posts.length || data.perPage} />
 
