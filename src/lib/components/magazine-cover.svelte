@@ -2,7 +2,12 @@
 	import type { WP_REST_API_Magazine } from '#lib/models/wordpress.js';
 	import { getImageSrcset } from '#lib/utils/image.js';
 
-	let { magazine, loading = 'eager' }: { magazine: WP_REST_API_Magazine; loading?: 'eager' | 'lazy' } = $props();
+	interface Props {
+		magazine: WP_REST_API_Magazine;
+		loading?: 'eager' | 'lazy';
+	}
+
+	let { magazine, loading = 'eager' }: Props = $props();
 	let featuredMedia = $derived(magazine._embedded?.['wp:featuredmedia']?.[0]);
 	let srcset = $derived(getImageSrcset(featuredMedia));
 </script>

@@ -9,15 +9,13 @@
 	import { getEmbeddedTaxonomyTerms } from '#lib/utils/taxonomy.js';
 	import { MapPin } from '@lucide/svelte';
 
-	let {
-		facility,
-		active = false,
-		open = $bindable(false),
-	}: {
+	interface Props {
 		facility: WP_REST_API_Facility & { distanceInMeters?: number };
 		active?: boolean;
 		open?: boolean;
-	} = $props();
+	}
+
+	let { facility, active = false, open = $bindable(false) }: Props = $props();
 
 	const icons: Record<string, string | undefined> = {
 		beratungsstelle: BeratungsstelleIcon,
