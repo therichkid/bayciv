@@ -33,7 +33,7 @@
 				<li>
 					<a
 						href={resolve('/magazin/[slug]', { slug: magazine.slug })}
-						class="block text-center underline-offset-4 hover:scale-[1.02] hover:underline"
+						class="block text-center underline-offset-4 duration-300 hover:scale-[1.02] hover:underline"
 					>
 						<MagazineCover {magazine} loading={i < 3 ? 'eager' : 'lazy'} />
 						<span class="mt-3 block font-medium">
