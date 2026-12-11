@@ -72,11 +72,10 @@
 >
 	<Dialog.Content class="align-center flex max-h-[90vh] justify-center p-8 sm:max-w-fit">
 		{#if zoomedImage}
-			<div class="relative flex min-h-0 items-center justify-center">
+			<div class="relative flex min-h-0 min-w-0 items-center justify-center">
 				<img
 					src={zoomedImage.elem.src}
 					srcset={zoomedImage.elem.srcset}
-					sizes={zoomedImage.elem.sizes}
 					alt={zoomedImage.elem.alt}
 					class="max-h-[calc(90vh-4rem)] max-w-full rounded-md object-contain"
 				/>
