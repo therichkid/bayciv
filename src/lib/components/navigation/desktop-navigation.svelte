@@ -56,9 +56,13 @@
 		{#each items as item, index (item.title)}
 			<NavigationMenu.Item>
 				{#if item.children}
+					{@const twoColumns = item.children.length > 3}
 					<NavigationMenu.Trigger>{@render label(item)}</NavigationMenu.Trigger>
 					<NavigationMenu.Content class={index >= items.length - 2 ? 'max-xl:right-0 max-xl:left-auto' : undefined}>
-						<ul class="grid gap-2 p-2 {item.children.length > 3 ? 'w-140 grid-cols-2 xl:w-150' : 'w-100'}">
+						<ul
+							class="grid gap-2 p-2 {twoColumns ? 'w-140 grid-flow-col grid-cols-2 xl:w-150' : 'w-100'}"
+							style:grid-template-rows={twoColumns ? `repeat(${Math.ceil(item.children.length / 2)}, auto)` : undefined}
+						>
 							{#each item.children as child (child.title)}
 								<li>{@render navigationLink(child, true)}</li>
 							{/each}

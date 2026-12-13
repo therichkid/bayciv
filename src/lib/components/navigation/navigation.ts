@@ -134,6 +134,11 @@ const mainNavigation: Navigation = [
 				description: 'Die Satzung unseres Verbandes.',
 			},
 			{
+				title: 'Neutralität',
+				path: 'neutralitaet',
+				description: 'Unsere Grundsätze zur Unabhängigkeit und Neutralität.',
+			},
+			{
 				title: 'Infos & Dokumente',
 				path: 'infos-dokumente',
 				description: 'Wichtige Informationen und Dokumente zum Download.',
