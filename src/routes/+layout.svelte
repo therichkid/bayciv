@@ -33,9 +33,15 @@
 		<BaycivBanner />
 	</div>
 
-	<header class="sticky top-0 z-50 flex h-14 w-full shrink-0 items-center bg-background lg:h-auto">
+	<header
+		class="@container-[scroll-state] sticky top-0 z-50 flex h-14 w-full shrink-0 items-center bg-background lg:h-auto"
+	>
 		<BaycivBanner compact />
 		<Navigation />
+		<div
+			class="pointer-events-none absolute inset-0 [@container_scroll-state(stuck:top)]:shadow-md"
+			aria-hidden="true"
+		></div>
 	</header>
 
 	<LoadingStatus {loading} message={enteringDirectory ? 'Verzeichnis wird geladen...' : 'Beiträge werden geladen...'} />

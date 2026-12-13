@@ -117,7 +117,7 @@
 /* Maplibre */
 @utility bavaria-map-popup {
 	@variant @max-xl/bavaria-map {
-		@apply [inset:auto_0.5rem_0.5rem]! max-h-[calc(100%-1rem)] max-w-none! transform-none!;
+		@apply inset-[auto_0.5rem_0.5rem]! max-h-[calc(100%-1rem)] max-w-none! transform-none!;
 	}
 
 	& .maplibregl-popup-content {
