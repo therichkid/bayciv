@@ -1,7 +1,7 @@
 import { SvelteMap, SvelteURL, SvelteURLSearchParams } from 'svelte/reactivity';
 import type { WP_REST_API_Events } from './models/wordpress';
 
-type DateKey = string;
+type QueryKey = string;
 type PageNumber = number;
 
 interface EventMeta {
@@ -13,7 +13,7 @@ const EVENTS_URL = 'https://admin.bayciv.de/wp-json/custom/v1/events';
 const PER_PAGE = 20;
 
 export const eventState = {
-	byDate: new SvelteMap<DateKey, { events: SvelteMap<PageNumber, WP_REST_API_Events> } & EventMeta>(),
+	byQuery: new SvelteMap<QueryKey, { events: SvelteMap<PageNumber, WP_REST_API_Events> } & EventMeta>(),
 };
 
 export const getEvents = async (
@@ -21,17 +21,18 @@ export const getEvents = async (
 	to?: Date,
 	page = 1,
 	isMainEvent?: boolean,
+	category?: number,
 ): Promise<{ events: WP_REST_API_Events } & EventMeta> => {
-	const dateKey = getDateKey(from, to, isMainEvent);
+	const queryKey = getQueryKey(from, to, isMainEvent, category);
 
-	let cache = eventState.byDate.get(dateKey);
+	let cache = eventState.byQuery.get(queryKey);
 	if (!cache) {
 		cache = {
 			events: new SvelteMap(),
 			totalEvents: 0,
 			totalPages: 0,
 		};
-		eventState.byDate.set(dateKey, cache);
+		eventState.byQuery.set(queryKey, cache);
 	}
 
 	if (cache.events.has(page)) {
@@ -59,6 +60,9 @@ export const getEvents = async (
 		params.set('_embed', isMainEvent ? 'wp:term,wp:featuredmedia' : 'wp:term');
 		params.set('is_main_event', String(isMainEvent));
 	}
+	if (category !== undefined) {
+		params.set('categories', String(category));
+	}
 	url.search = params.toString();
 
 	const response = await fetch(url);
@@ -82,6 +86,6 @@ export const getEvents = async (
 	};
 };
 
-const getDateKey = (from?: Date, to?: Date, isMainEvent?: boolean): string => {
-	return `from=${from?.toISOString().split('T')[0] || ''}&to=${to?.toISOString().split('T')[0] || ''}&main=${isMainEvent ?? 'all'}`;
+const getQueryKey = (from?: Date, to?: Date, isMainEvent?: boolean, category?: number): QueryKey => {
+	return `from=${from?.toISOString().split('T')[0] || ''}&to=${to?.toISOString().split('T')[0] || ''}&main=${isMainEvent ?? 'all'}&category=${category ?? 'all'}`;
 };

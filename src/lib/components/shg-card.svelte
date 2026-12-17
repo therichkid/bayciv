@@ -1,12 +1,10 @@
 <script lang="ts">
+	import ShgFeatureBadge from '#lib/components/shg-feature-badge.svelte';
 	import TelephoneAnchor from '#lib/components/telephone-anchor.svelte';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
-	import { TAXONOMY_DISPLAY_MAP } from '#lib/constants/taxonomy.js';
 	import type { WP_REST_API_SHG } from '#lib/models/wordpress.js';
 	import { getAddressString } from '#lib/utils/address.js';
 	import { decrypt } from '#lib/utils/crypt.js';
-	import { getRandomTailwindColor } from '#lib/utils/random.js';
 	import { getEmbeddedTaxonomyTerms } from '#lib/utils/taxonomy.js';
 	import { resolve } from '$app/paths';
 	import { ArrowRight, Mail, MapPin, Navigation, Phone } from '@lucide/svelte';
@@ -58,16 +56,7 @@
 			<Card.Description class="min-w-0 text-sm wrap-anywhere text-muted-foreground">
 				<div class="mb-4 flex w-full flex-wrap gap-2">
 					{#each terms as term (term.id)}
-						{@const termDisplay = TAXONOMY_DISPLAY_MAP.gruppenmerkmal?.[term.slug]}
-						{@const color = termDisplay?.color || getRandomTailwindColor(term.slug)}
-						{@const Icon = termDisplay?.icon}
-
-						<Badge class="bg-{color}-100 h-auto max-w-full py-1 text-{color}-950 whitespace-normal">
-							{#if Icon}
-								<Icon />
-							{/if}
-							{term.name}
-						</Badge>
+						<ShgFeatureBadge {term} />
 					{/each}
 				</div>
 

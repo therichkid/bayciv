@@ -9,7 +9,7 @@ const response = (events: ReturnType<typeof event>[] = []) =>
 
 afterEach(() => {
 	vi.unstubAllGlobals();
-	eventState.byDate.clear();
+	eventState.byQuery.clear();
 });
 
 it.each([true, false])('requests one date-sorted page filtered by is_main_event=%s', async (isMainEvent) => {
@@ -55,6 +55,30 @@ it('preserves the order returned by the endpoint', async () => {
 			),
 	);
 	expect((await getEvents(from)).events.map((item) => item.id)).toEqual([1, 2, 3]);
+});
+
+it('requests category and date filters together and caches category results separately', async () => {
+	const fetchMock = vi
+		.fn<typeof fetch>()
+		.mockResolvedValueOnce(response([event(1, '2026-03-01')]))
+		.mockResolvedValueOnce(response([event(2, '2026-03-02')]))
+		.mockResolvedValueOnce(response([event(3, '2026-03-03')]));
+	vi.stubGlobal('fetch', fetchMock);
+
+	const requestIds = async () => {
+		const results = await Promise.all(
+			[58, 183, undefined].map((category) => getEvents(from, undefined, 1, undefined, category)),
+		);
+		return results.map(({ events }) => events[0].id);
+	};
+
+	expect(await requestIds()).toEqual([1, 2, 3]);
+	expect(await requestIds()).toEqual([1, 2, 3]);
+	expect(fetchMock).toHaveBeenCalledTimes(3);
+	const urls = fetchMock.mock.calls.map(([url]) => new URL(String(url)));
+	expect(urls[0].pathname).toBe('/wp-json/custom/v1/events');
+	expect(urls[0].searchParams.get('date_from')).toBe('2026-03-01');
+	expect(urls.map(({ searchParams }) => searchParams.get('categories'))).toEqual(['58', '183', null]);
 });
 
 it('does not cache failed requests and allows a retry', async () => {
