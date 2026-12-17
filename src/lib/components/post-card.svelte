@@ -48,13 +48,13 @@
 				{@html post.title.rendered}
 			</Card.Title>
 
-			<Card.Description class="text-muted-foreground">
-				<p class="mb-2 text-xs">
+			<Card.Description>
+				<p class="mb-2 text-xs text-muted-foreground">
 					{new Date(post.date).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' })}
 					{#if author}· von {author}{/if}
 				</p>
 
-				<p class="line-clamp-5 text-sm">
+				<p class="line-clamp-5 text-sm text-foreground">
 					{@html post.excerpt.rendered}
 				</p>
 			</Card.Description>
