@@ -93,6 +93,11 @@
 	}
 }
 
+/* Accessibility: Large text */
+html[data-large-text] {
+	font-size: 125%;
+}
+
 /* WordPress image classes */
 .alignleft {
 	float: left;

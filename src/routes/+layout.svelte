@@ -6,6 +6,7 @@
 	import Navigation from '#lib/components/navigation/navigation.svelte';
 	import MapListSkeleton from '#lib/components/skeletons/map-list-skeleton.svelte';
 	import PostArchiveSkeleton from '#lib/components/skeletons/post-archive-skeleton.svelte';
+	import TextSizeToggle from '#lib/components/text-size-toggle.svelte';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import { navigating, page } from '$app/state';
 	import './layout.css';
@@ -39,6 +40,9 @@
 	>
 		<BaycivBanner compact />
 		<Navigation />
+		<div class="relative mr-4 ml-auto text-white lg:mr-6 lg:text-foreground">
+			<TextSizeToggle />
+		</div>
 		<div
 			class="pointer-events-none absolute inset-0 [@container_scroll-state(stuck:top)]:shadow-md"
 			aria-hidden="true"

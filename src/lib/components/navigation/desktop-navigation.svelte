@@ -41,8 +41,8 @@
 	{/if}
 {/snippet}
 
-<NavigationMenu.Root viewport={false} class="py-4 pl-6" aria-label="Hauptnavigation">
-	<NavigationMenu.List>
+<NavigationMenu.Root viewport={false} class="min-w-0 py-4 pl-6" aria-label="Hauptnavigation">
+	<NavigationMenu.List class="flex-wrap justify-start">
 		<NavigationMenu.Item>
 			<NavigationMenu.Link>
 				{#snippet child()}
