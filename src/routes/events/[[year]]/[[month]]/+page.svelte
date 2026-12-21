@@ -57,7 +57,7 @@
 		}, new Map<string, WP_REST_API_Event[]>());
 	});
 
-	let value = $state(today(getLocalTimeZone()));
+	let selectedDay = $state(today(getLocalTimeZone()));
 	let placeholder = $derived(new CalendarDate(data.from.year, data.from.month, 1));
 
 	$effect(() => {
@@ -86,10 +86,13 @@
 	const timelineDayElements = new SvelteMap<string, HTMLLIElement>();
 
 	$effect(() => {
-		const day = value?.toString();
-		const element = day && timelineDayElements.get(day);
+		const day = selectedDay?.toString();
 		const list = timeline;
-		if (!element || !list) return;
+		if (!day || !list || day < data.from.toString() || day > data.to.toString()) return;
+
+		const nextDay = [...eventsPerDay.keys()].sort().find((eventDay) => eventDay >= day);
+		const element = nextDay && timelineDayElements.get(nextDay);
+		if (!element) return;
 
 		const frame = requestAnimationFrame(() => list.scrollTo({ top: element.offsetTop - 12 }));
 		return () => cancelAnimationFrame(frame);
@@ -103,7 +106,7 @@
 		const event = events.find((event) => String(event.id) === match[1]);
 		if (!event) return;
 		const [year, month, day] = event.acf.date_from.split('-').map(Number);
-		value = new CalendarDate(year, month, day);
+		selectedDay = new CalendarDate(year, month, day);
 
 		let cancelled = false;
 		void tick().then(() => {
@@ -122,7 +125,7 @@
 	<div class="shrink-0 self-center lg:self-start">
 		<Calendar
 			type="single"
-			bind:value
+			bind:value={selectedDay}
 			bind:placeholder
 			class="rounded-lg border [--cell-size:--spacing(8)] md:[--cell-size:--spacing(9)] lg:[--cell-size:clamp(2rem,6dvh,4rem)]"
 			captionLayout="label"
