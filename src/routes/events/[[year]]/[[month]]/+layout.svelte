@@ -6,6 +6,4 @@
 	<title>Veranstaltungen - BayCIV</title>
 </svelte:head>
 
-<div class="w-full">
-	{@render children()}
-</div>
+{@render children()}

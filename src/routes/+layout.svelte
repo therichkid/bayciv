@@ -12,6 +12,7 @@
 	import './tablepress.css';
 
 	let { children } = $props();
+	let isEventCalendar = $derived(page.route.id === '/events/[[year]]/[[month]]');
 	let enteringArchive = $derived(
 		['/news', '/erfahrungen', '/zahlen-fakten'].some((id) => id === navigating.to?.route.id && id !== page.route.id),
 	);
@@ -26,10 +27,10 @@
 	<title>BayCIV</title>
 </svelte:head>
 
-<div class="flex min-h-screen flex-col">
+<div class={['flex flex-col', isEventCalendar ? 'h-dvh overflow-hidden' : 'min-h-screen']}>
 	<Toaster />
 
-	<div class="hidden lg:block">
+	<div class="hidden shrink-0 lg:block">
 		<BaycivBanner />
 	</div>
 
@@ -46,7 +47,7 @@
 
 	<LoadingStatus {loading} message={enteringDirectory ? 'Verzeichnis wird geladen...' : 'Beiträge werden geladen...'} />
 
-	<main class="flex flex-1 justify-center px-4 py-6 sm:px-8 lg:px-12" aria-busy={loading}>
+	<main class="flex min-h-0 flex-1 justify-center px-4 py-6 sm:px-8 lg:px-12" aria-busy={loading}>
 		<div class={loading ? 'hidden' : 'contents'}>
 			{@render children()}
 		</div>
@@ -57,5 +58,5 @@
 		{/if}
 	</main>
 
-	<Footer />
+	{#if !isEventCalendar}<Footer />{/if}
 </div>

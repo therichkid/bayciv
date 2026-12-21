@@ -1,6 +1,7 @@
 <script lang="ts">
 	import EventInfo from '#lib/components/event-info.svelte';
 	import * as Accordion from '#lib/components/ui/accordion/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 	import CalendarDay from '#lib/components/ui/calendar/calendar-day.svelte';
 	import { Calendar } from '#lib/components/ui/calendar/index.js';
 	import { getEvents } from '#lib/event.svelte.js';
@@ -119,28 +120,27 @@
 	});
 </script>
 
-<div
-	class="flex h-[calc(100dvh-6.5rem)] min-h-96 w-full flex-col gap-4 lg:h-[calc(100dvh-15.25rem)] lg:min-h-72 lg:flex-row lg:gap-6"
->
-	<div class="shrink-0 self-center lg:self-start">
+<div class="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row lg:gap-6">
+	<div class="shrink-0 self-center sm:self-start">
 		<Calendar
 			type="single"
 			bind:value={selectedDay}
 			bind:placeholder
-			class="rounded-lg border [--cell-size:--spacing(8)] md:[--cell-size:--spacing(9)] lg:[--cell-size:clamp(2rem,6dvh,4rem)]"
+			class="rounded-lg border [--cell-size:--spacing(11)] md:[--cell-size:--spacing(13)] lg:[--cell-size:--spacing(15)]"
 			captionLayout="label"
 			locale="de"
 		>
 			{#snippet day({ day, outsideMonth })}
+				{const count = $derived(eventsPerDay.get(day.toString())?.length ?? 0)}
 				<CalendarDay
-					class="flex flex-col items-center data-selected:bg-primary/10! data-selected:text-primary! data-selected:ring-2 data-selected:ring-primary"
+					class="justify-start gap-1 p-1 data-selected:bg-primary/10! data-selected:text-primary! data-selected:ring-2 data-selected:ring-primary lg:h-(--cell-size) lg:gap-2"
 				>
 					{day.day}
-
-					{#if !outsideMonth && eventsPerDay.has(day.toString())}
-						<span class="rounded-full bg-primary/20 px-1 text-[0.625rem] text-primary lg:px-2 lg:text-xs">
-							{eventsPerDay.get(day.toString())?.length}<span class="sr-only lg:not-sr-only"> Termine</span>
-						</span>
+					{#if count && !outsideMonth}
+						<Badge class="bg-primary/20 p-1 text-[10px]! text-primary">
+							{count}
+							<span class="sr-only lg:not-sr-only">{count === 1 ? 'Termin' : 'Termine'}</span>
+						</Badge>
 					{/if}
 				</CalendarDay>
 			{/snippet}
