@@ -56,9 +56,9 @@
 		<TaxonomySelectorSkeleton />
 	{:else if cachedTerms && taxonomyTerms.length > 0}
 		{#each taxonomyTerms as term (term.id)}
-			{@const termDisplay = TAXONOMY_DISPLAY_MAP[slug]?.[term.slug]}
-			{@const color = termDisplay?.color || getRandomTailwindColor(term.slug)}
-			{@const Icon = termDisplay?.icon}
+			{const termDisplay = $derived(TAXONOMY_DISPLAY_MAP[slug]?.[term.slug])}
+			{const color = $derived(termDisplay?.color || getRandomTailwindColor(term.slug))}
+			{const Icon = $derived(termDisplay?.icon)}
 
 			<button
 				data-slot="badge"

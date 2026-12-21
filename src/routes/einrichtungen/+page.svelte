@@ -94,7 +94,7 @@
 			class="grid grow auto-rows-max grid-cols-1 gap-6 overflow-x-hidden overflow-y-auto p-2 sm:grid-cols-2 xl:grid-cols-3"
 		>
 			{#each filteredFacilities as facility (facility.id)}
-				{@const address = facility.acf.address}
+				{const address = $derived(facility.acf.address)}
 				<FacilityCard
 					{facility}
 					class="h-full transition duration-300 hover:scale-[1.02] hover:shadow-lg"

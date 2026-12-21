@@ -70,7 +70,7 @@
 			</p>
 		{/if}
 		{#if acf.email}
-			{@const email = decrypt(acf.email).trim()}
+			{const email = $derived(decrypt(acf.email).trim())}
 			<p class="my-3 flex items-center gap-2">
 				<Mail size={22} class="shrink-0" aria-hidden="true" />
 				<a href={`mailto:${email}`} class="text-primary underline">{email}</a>

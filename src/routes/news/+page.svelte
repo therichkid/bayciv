@@ -13,7 +13,7 @@
 	{#snippet filters()}
 		<nav aria-label="Nach News-Kategorie filtern" class="mb-6 flex flex-wrap gap-2">
 			{#each Object.entries(NEWS_CATEGORIES) as [slug, { label }] (slug)}
-				{@const active = data.activeCategory === slug}
+				{const active = $derived(data.activeCategory === slug)}
 				<Badge
 					href={`${resolve('/news')}${active ? '' : `?kategorie=${slug}`}`}
 					variant={active ? 'default' : 'outline'}

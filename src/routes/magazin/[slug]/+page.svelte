@@ -29,8 +29,8 @@
 			{#if data.articles.length > 0}
 				<ol class="space-y-4">
 					{#each data.articles as article, i (article.id)}
-						{@const author = article.acf.author_override || article._embedded.author[0].name}
-						{@const categories = getEmbeddedTaxonomyTerms(article._embedded, 'category')}
+						{const author = $derived(article.acf.author_override || article._embedded.author[0].name)}
+						{const categories = $derived(getEmbeddedTaxonomyTerms(article._embedded, 'category'))}
 						<li>
 							<a
 								href={resolve('/news/[slug]', { slug: article.slug })}

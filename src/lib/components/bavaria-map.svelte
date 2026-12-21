@@ -50,7 +50,7 @@
 <LoadingStatus loading={status === 'loading'} message="Karte wird geladen..." />
 
 <div class={cn('relative isolate overflow-hidden', className)} aria-busy={status === 'loading'}>
-	<div class="h-full w-full" class:invisible={status !== 'ready'}>
+	<div class={['h-full w-full', { invisible: status !== 'ready' }]}>
 		{#key loadAttempt}
 			<MapLibre
 				bind:map

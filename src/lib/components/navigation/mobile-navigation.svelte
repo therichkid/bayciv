@@ -14,8 +14,8 @@
 
 {#snippet navigationLink(item: NavigationItem)}
 	{#if item.path}
-		{@const href = resolve(item.path)}
-		{@const { current } = getNavigationLinkState(href, page.url)}
+		{const href = $derived(resolve(item.path))}
+		{const { current } = $derived(getNavigationLinkState(href, page.url))}
 		<a
 			{href}
 			aria-current={current ? 'page' : undefined}

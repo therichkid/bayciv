@@ -9,7 +9,7 @@
 
 <ol class="divide-y rounded-lg border">
 	{#each events as event (event.id)}
-		{@const date = new Date(`${event.acf.date_from}T00:00:00`)}
+		{const date = $derived(new Date(`${event.acf.date_from}T00:00:00`))}
 
 		<li>
 			<a
