@@ -13,7 +13,7 @@
 	import './tablepress.css';
 
 	let { children } = $props();
-	let isEventCalendar = $derived(page.route.id === '/events/[[year]]/[[month]]');
+
 	let enteringArchive = $derived(
 		['/news', '/erfahrungen', '/zahlen-fakten'].some((id) => id === navigating.to?.route.id && id !== page.route.id),
 	);
@@ -28,7 +28,7 @@
 	<title>BayCIV</title>
 </svelte:head>
 
-<div class={['flex flex-col', isEventCalendar ? 'h-dvh overflow-hidden' : 'min-h-screen']}>
+<div class="flex min-h-screen flex-col">
 	<Toaster />
 
 	<div class="hidden shrink-0 lg:block">
@@ -62,5 +62,5 @@
 		{/if}
 	</main>
 
-	{#if !isEventCalendar}<Footer />{/if}
+	<Footer />
 </div>
