@@ -61,7 +61,7 @@
 <div class="flex w-full flex-col gap-6 lg:h-[calc(100vh-256px)] lg:flex-row">
 	<div class="flex h-full w-full min-w-0 flex-col">
 		<div class="mb-8 px-2">
-			<h1 class="my-6 text-lg font-semibold" aria-live="polite">
+			<h1 class="mb-6 text-lg font-semibold" aria-live="polite">
 				{filteredShgs.length}
 				{filteredShgs.length === 1 ? 'Selbsthilfegruppe' : 'Selbsthilfegruppen'}
 			</h1>

@@ -8,7 +8,7 @@
 <div class="flex w-full flex-col gap-6 lg:h-[calc(100vh-256px)] lg:flex-row" aria-hidden="true">
 	<div class="flex h-full w-full min-w-0 flex-col">
 		<div class="mb-8 px-2">
-			<Skeleton class="my-6 h-7 w-44" />
+			<Skeleton class="mb-6 h-7 w-44" />
 			<Skeleton class="mb-4 h-[50px] w-full" />
 			<TaxonomySelectorSkeleton />
 		</div>
