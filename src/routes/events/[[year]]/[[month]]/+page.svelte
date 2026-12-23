@@ -10,6 +10,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { getLocalTimeZone, isSameMonth, parseDate, today, type DateValue } from '@internationalized/date';
+	import { Star } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import { SvelteDate } from 'svelte/reactivity';
 	import type { PageProps } from './$types';
@@ -116,15 +117,19 @@
 			locale="de"
 		>
 			{#snippet day({ day, outsideMonth })}
-				{const eventCount = $derived(outsideMonth ? 0 : (eventsByDate.get(day.toString())?.length ?? 0))}
+				{const events = $derived(outsideMonth ? [] : (eventsByDate.get(day.toString()) ?? []))}
+				{const hasMainEvent = $derived(events.some(({ acf }) => acf.is_main_event))}
 				<CalendarDay
-					class="justify-start pt-1 data-selected:bg-primary/10! data-selected:text-primary! data-selected:ring-2 data-selected:ring-primary lg:gap-2"
+					class="justify-start pt-1 not-data-selected:hover:bg-foreground/5 not-data-selected:hover:text-primary data-selected:bg-primary/10! data-selected:text-primary! data-selected:ring-2 data-selected:ring-primary lg:gap-2"
 				>
 					{day.day}
-					{#if eventCount}
-						<Badge class="h-auto bg-primary/20 px-1 py-0 text-[10px]! text-primary">
-							{eventCount}
-							<span class="sr-only lg:not-sr-only">{eventCount === 1 ? 'Termin' : 'Termine'}</span>
+					{#if events.length}
+						<Badge
+							variant={hasMainEvent ? 'secondary' : 'default'}
+							class={['h-auto px-1 py-0 text-[10px]! opacity-100!', !hasMainEvent && 'bg-primary/20 text-primary']}
+						>
+							{events.length}
+							<span class="sr-only lg:not-sr-only">{events.length === 1 ? 'Termin' : 'Termine'}</span>
 						</Badge>
 					{/if}
 				</CalendarDay>
@@ -156,15 +161,26 @@
 						{#each dayEvents as event (event.id)}
 							<Accordion.Item
 								value={String(event.id)}
-								class="rounded-md border px-3 transition-colors hover:bg-muted/50 data-[state=open]:border-l-4 data-[state=open]:border-l-primary data-[state=open]:bg-muted/50"
+								class={[
+									'rounded-md border data-[state=open]:border-l-4',
+									event.acf.is_main_event
+										? 'border-secondary/50 bg-secondary/10 data-[state=open]:border-l-secondary'
+										: 'data-[state=open]:border-l-primary',
+								]}
 							>
-								<Accordion.Trigger class="hover:no-underline">
+								<Accordion.Trigger class="rounded-md px-3 hover:bg-foreground/5 hover:no-underline">
 									<div>
-										<p>{@html event.title.rendered}</p>
+										{#if event.acf.is_main_event}
+											<Badge variant="secondary" class="mb-1">
+												<Star aria-hidden="true" />
+												Hauptveranstaltung
+											</Badge>
+										{/if}
+										<p class="group-hover/accordion-trigger:text-primary">{@html event.title.rendered}</p>
 										<EventInfo {event} />
 									</div>
 								</Accordion.Trigger>
-								<Accordion.Content class="wordpress-post-content prose-a:text-primary">
+								<Accordion.Content class="wordpress-post-content px-3 prose-a:text-primary">
 									{@html event.content.rendered}
 								</Accordion.Content>
 							</Accordion.Item>
