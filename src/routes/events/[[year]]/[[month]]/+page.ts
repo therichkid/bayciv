@@ -23,13 +23,19 @@ function parseYearMonth(year?: string, month?: string): { from: CalendarDate; to
 
 export const load: PageLoad = async ({ params }) => {
 	const { from, to } = parseYearMonth(params.year, params.month);
+	const getPage = (page: number) => getEvents(new SvelteDate(from), new SvelteDate(to), page);
 
-	const firstBatch = await getEvents(new SvelteDate(from), new SvelteDate(to), 1);
+	const firstPage = await getPage(1);
 
-	return {
-		initialEvents: firstBatch.events,
-		totalPages: firstBatch.totalPages,
-		from,
-		to,
-	};
+	const allEvents = Promise.all(Array.from({ length: firstPage.totalPages - 1 }, (_, i) => getPage(i + 2))).then(
+		(otherPages) => {
+			const events = [firstPage, ...otherPages].flatMap((page) => page.events);
+
+			return [...new Map(events.map((event) => [event.id, event])).values()];
+		},
+	);
+
+	allEvents.catch(() => {});
+
+	return { from, events: firstPage.events, allEvents };
 };

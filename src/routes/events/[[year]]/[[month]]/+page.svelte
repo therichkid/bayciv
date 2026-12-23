@@ -4,105 +4,83 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import CalendarDay from '#lib/components/ui/calendar/calendar-day.svelte';
 	import { Calendar } from '#lib/components/ui/calendar/index.js';
-	import { getEvents } from '#lib/event.svelte.js';
 	import type { WP_REST_API_Events } from '#lib/models/wordpress.js';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { getLocalTimeZone, isSameMonth, parseDate, today, type DateValue } from '@internationalized/date';
 	import { Star } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
-	import { SvelteDate } from 'svelte/reactivity';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	let monthEvents = $state<WP_REST_API_Events>([]);
-	let selectedDate = $state<DateValue>(today(getLocalTimeZone()));
-	let scrollTargetDate = $state<DateValue>();
+	let monthEvents = $derived(data.events);
+	let eventsByDate = $derived(
+		monthEvents.reduce((groups, event) => {
+			const date = event.acf.date_from;
+			return groups.set(date, [...(groups.get(date) ?? []), event]);
+		}, new Map<string, WP_REST_API_Events>()),
+	);
+
+	let selectedDate = $state<DateValue>();
 	let expandedEventId = $state<string>();
 	let displayedMonth = $derived<DateValue>(data.from);
 	let monthLabel = $derived(
 		data.from.toDate(getLocalTimeZone()).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }),
 	);
-	let eventsByDate = $derived.by(() => {
-		return monthEvents.reduce((groups, event) => {
-			const date = event.acf.date_from;
-			const dayEvents = groups.get(date);
-			if (!dayEvents) {
-				groups.set(date, [event]);
-			} else if (!dayEvents.some(({ id }) => id === event.id)) {
-				dayEvents.push(event);
-			}
-			return groups;
-		}, new Map<string, WP_REST_API_Events>());
-	});
 
-	function selectDate(date: DateValue | undefined) {
-		const nextDate = date ?? selectedDate;
-		selectedDate = nextDate;
-		scrollTargetDate = nextDate.copy();
+	function scrollToDate(date: DateValue) {
+		const eventDates = [...eventsByDate.keys()];
+		const eventDate = eventDates.find((eventDate) => eventDate >= date.toString()) ?? eventDates.at(-1);
+
+		requestAnimationFrame(() => document.getElementById(`date-${eventDate}`)?.scrollIntoView());
 	}
 
-	$effect(() => {
-		const { initialEvents, totalPages, from, to } = data;
-		let cancelled = false;
-		monthEvents = [...initialEvents];
+	function selectDate(date: DateValue | undefined) {
+		selectedDate = date ?? selectedDate;
+		if (selectedDate && isSameMonth(selectedDate, data.from)) scrollToDate(selectedDate);
+	}
 
-		const loadRemainingPages = async () => {
-			for (let pageNumber = 2; pageNumber <= totalPages; pageNumber++) {
-				const { events } = await getEvents(new SvelteDate(from), new SvelteDate(to), pageNumber);
-				if (cancelled) return;
-				monthEvents.push(...events);
-			}
-		};
+	function showMonth(month: DateValue) {
+		if (isSameMonth(month, displayedMonth)) return;
+		displayedMonth = month;
+		goto(
+			resolve('/events/[[year]]/[[month]]', {
+				year: String(month.year),
+				month: String(month.month).padStart(2, '0'),
+			}),
+			{ replace: true, reset: false },
+		);
+	}
 
-		loadRemainingPages().catch((error) => {
-			if (cancelled) return;
+	afterNavigate(async ({ from, to }) => {
+		const { allEvents } = data;
+		const currentDate = today(getLocalTimeZone());
+		const isCurrentMonth = isSameMonth(currentDate, data.from);
+
+		if (selectedDate && !isSameMonth(selectedDate, data.from)) selectedDate = undefined;
+
+		const isMonthSwitch = from?.route.id === to?.route.id;
+		if (isMonthSwitch && !isCurrentMonth && !selectedDate) window.scrollTo({ top: 0 });
+
+		try {
+			const events = await allEvents;
+
+			if (allEvents !== data.allEvents) return;
+			monthEvents = events;
+		} catch (error) {
 			console.error('Failed to load remaining events:', error);
 			toast.error('Weitere Veranstaltungen konnten nicht geladen werden.');
-		});
+		}
 
-		return () => {
-			cancelled = true;
-		};
-	});
+		const linkedEvent = monthEvents.find(({ id }) => to?.url.hash === `#event-${id}`);
+		if (linkedEvent) {
+			expandedEventId = String(linkedEvent.id);
+			selectedDate = parseDate(linkedEvent.acf.date_from);
+		}
 
-	$effect(() => {
-		displayedMonth = data.from;
-	});
-
-	$effect(() => {
-		const href = resolve('/events/[[year]]/[[month]]', {
-			year: String(displayedMonth.year),
-			month: String(displayedMonth.month).padStart(2, '0'),
-		});
-		if (window.location.pathname === href) return;
-
-		goto(href, { replace: true, reset: false }).catch((error) => {
-			console.error('Failed to navigate to calendar month:', error);
-			toast.error('Der ausgewählte Monat konnte nicht geladen werden.');
-		});
-	});
-
-	$effect(() => {
-		const linkedEventId = /^#event-(\d+)$/.exec(page.url.hash)?.[1];
-		const linkedEvent = monthEvents.find(({ id }) => String(id) === linkedEventId);
-		if (!linkedEvent) return;
-
-		selectDate(parseDate(linkedEvent.acf.date_from));
-		expandedEventId = linkedEventId;
-	});
-
-	$effect(() => {
-		if (!scrollTargetDate || !isSameMonth(scrollTargetDate, data.from)) return;
-
-		const targetDate = scrollTargetDate.toString();
-		const nextEventDate = [...eventsByDate.keys()].find((date) => date >= targetDate);
-		if (!nextEventDate) return;
-
-		const frame = requestAnimationFrame(() => document.getElementById(`date-${nextEventDate}`)?.scrollIntoView());
-		return () => cancelAnimationFrame(frame);
+		const targetDate = selectedDate ?? (isCurrentMonth ? currentDate : undefined);
+		if (targetDate) scrollToDate(targetDate);
 	});
 </script>
 
@@ -111,25 +89,25 @@
 		<Calendar
 			type="single"
 			bind:value={() => selectedDate, selectDate}
-			bind:placeholder={displayedMonth}
+			bind:placeholder={() => displayedMonth, showMonth}
 			class="rounded-lg border [--cell-size:min(2.75rem,11vw)] md:[--cell-size:--spacing(13)] lg:[--cell-size:--spacing(15)]"
 			captionLayout="label"
 			locale="de"
 		>
 			{#snippet day({ day, outsideMonth })}
-				{const events = $derived(outsideMonth ? [] : (eventsByDate.get(day.toString()) ?? []))}
-				{const hasMainEvent = $derived(events.some(({ acf }) => acf.is_main_event))}
+				{const dayEvents = $derived(outsideMonth ? [] : (eventsByDate.get(day.toString()) ?? []))}
+				{const hasMainEvent = $derived(dayEvents.some(({ acf }) => acf.is_main_event))}
 				<CalendarDay
 					class="justify-start pt-1 not-data-selected:hover:bg-foreground/5 not-data-selected:hover:text-primary data-selected:bg-primary/10! data-selected:text-primary! data-selected:ring-2 data-selected:ring-primary lg:gap-2"
 				>
 					{day.day}
-					{#if events.length}
+					{#if dayEvents.length}
 						<Badge
 							variant={hasMainEvent ? 'secondary' : 'default'}
 							class={['h-auto px-1 py-0 text-[10px]! opacity-100!', !hasMainEvent && 'bg-primary/20 text-primary']}
 						>
-							{events.length}
-							<span class="sr-only lg:not-sr-only">{events.length === 1 ? 'Termin' : 'Termine'}</span>
+							{dayEvents.length}
+							<span class="sr-only lg:not-sr-only">{dayEvents.length === 1 ? 'Termin' : 'Termine'}</span>
 						</Badge>
 					{/if}
 				</CalendarDay>
