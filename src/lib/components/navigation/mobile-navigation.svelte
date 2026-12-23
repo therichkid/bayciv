@@ -20,7 +20,7 @@
 			{href}
 			aria-current={current ? 'page' : undefined}
 			onclick={() => (open = false)}
-			class="flex min-h-11 items-center gap-3 rounded-md px-3 py-2 font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-accent"
+			class="flex min-h-11 items-center gap-3 rounded-md px-3 py-2 font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-muted"
 		>
 			{#if item.icon}
 				<item.icon class="size-5 shrink-0" aria-hidden="true" />
@@ -79,7 +79,7 @@
 							{#if item.children}
 								<Accordion.Item value={item.title}>
 									<Accordion.Trigger
-										class="min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-base hover:bg-accent hover:text-accent-foreground hover:no-underline"
+										class="min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-base hover:bg-muted hover:no-underline"
 									>
 										{#if item.icon}
 											<item.icon class="size-5 shrink-0" aria-hidden="true" />

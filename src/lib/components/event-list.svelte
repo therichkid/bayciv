@@ -17,7 +17,7 @@
 					year: event.acf.date_from.slice(0, 4),
 					month: event.acf.date_from.slice(5, 7),
 				})}#event-{event.id}"
-				class="group flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
+				class="group flex items-center gap-4 p-4 transition-colors hover:bg-muted"
 			>
 				<time datetime={event.acf.date_from} class="w-14 shrink-0 text-center text-primary">
 					<span class="block text-2xl leading-none font-bold">{date.getDate()}.</span>

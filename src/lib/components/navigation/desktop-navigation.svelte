@@ -28,8 +28,8 @@
 					{href}
 					aria-current={current ? 'page' : undefined}
 					class={dropdown
-						? `block space-y-1 rounded-md p-3 no-underline outline-none hover:bg-accent focus-visible:bg-accent ${active ? 'bg-accent' : ''}`
-						: navigationMenuTriggerStyle({ class: active ? 'bg-accent text-accent-foreground' : '' })}
+						? `block space-y-1 rounded-md p-3 no-underline outline-none hover:bg-muted focus-visible:bg-muted ${active ? 'bg-muted' : ''}`
+						: navigationMenuTriggerStyle({ class: active ? 'bg-muted' : '' })}
 				>
 					{@render label(item)}
 					{#if dropdown && item.description}

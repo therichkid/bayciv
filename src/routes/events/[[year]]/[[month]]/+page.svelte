@@ -98,7 +98,7 @@
 				{const dayEvents = $derived(outsideMonth ? [] : (eventsByDate.get(day.toString()) ?? []))}
 				{const hasMainEvent = $derived(dayEvents.some(({ acf }) => acf.is_main_event))}
 				<CalendarDay
-					class="justify-start pt-1 not-data-selected:hover:bg-foreground/5 not-data-selected:hover:text-primary data-selected:bg-primary/10! data-selected:text-primary! data-selected:ring-2 data-selected:ring-primary lg:gap-2"
+					class="justify-start pt-1 not-data-selected:hover:bg-muted not-data-selected:hover:text-primary data-selected:bg-primary/10! data-selected:text-primary! data-selected:ring-2 data-selected:ring-primary lg:gap-2"
 				>
 					{day.day}
 					{#if dayEvents.length}
@@ -146,7 +146,12 @@
 										: 'data-[state=open]:border-l-primary',
 								]}
 							>
-								<Accordion.Trigger class="rounded-md px-3 hover:bg-foreground/5 hover:no-underline">
+								<Accordion.Trigger
+									class={[
+										'rounded-md px-3 hover:no-underline',
+										event.acf.is_main_event ? 'hover:bg-secondary/10' : 'hover:bg-muted',
+									]}
+								>
 									<div>
 										{#if event.acf.is_main_event}
 											<Badge variant="secondary" class="mb-1">

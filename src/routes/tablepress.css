@@ -16,7 +16,7 @@
 	}
 
 	& > :is(thead, tbody) > tr {
-		@apply border-b border-border transition-colors hover:bg-muted/50;
+		@apply border-b border-border transition-colors hover:bg-muted;
 	}
 
 	& > tbody > tr:last-child {

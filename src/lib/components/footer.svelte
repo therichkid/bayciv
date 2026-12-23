@@ -64,7 +64,7 @@
 								<a
 									{href}
 									aria-current={current ? 'page' : undefined}
-									class={navigationMenuTriggerStyle({ class: active ? 'bg-accent text-accent-foreground' : '' })}
+									class={navigationMenuTriggerStyle({ class: active ? 'bg-muted' : '' })}
 								>
 									{item.title}
 								</a>
