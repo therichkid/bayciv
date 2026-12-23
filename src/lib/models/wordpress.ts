@@ -25,6 +25,14 @@ export type WP_REST_API_Magazine = Pick<WP_REST_API_Post, 'id' | 'slug' | 'title
 	acf: WP_REST_API_Magazine_ACF;
 };
 export type WP_REST_API_Magazines = WP_REST_API_Magazine[];
+export type WP_REST_API_Magazine_TOC = {
+	id: number;
+	title: string;
+	filename: string;
+	url: string;
+	filesize: number;
+	modified: string;
+};
 
 export type WP_REST_API_Event = WP_REST_API_Post & {
 	_embedded: WP_REST_API_Embedded;

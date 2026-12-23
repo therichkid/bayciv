@@ -1,4 +1,4 @@
-import { Ear, House, Info, Newspaper, UserPlus, Users } from '@lucide/svelte';
+import { Ear, House, Info, Newspaper, StepForward, UserPlus, Users } from '@lucide/svelte';
 import type { Component } from 'svelte';
 
 type NavigationViewport = 'desktop' | 'mobile';
@@ -144,6 +144,11 @@ const mainNavigation: Navigation = [
 				description: 'Wichtige Informationen und Dokumente zum Download.',
 			},
 		],
+	},
+	{
+		title: 'EUTB',
+		icon: StepForward,
+		path: 'eutb',
 	},
 	{
 		title: 'Kontakt & Mitgliedschaft',

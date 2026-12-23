@@ -1,16 +1,24 @@
 import { SvelteURL, SvelteURLSearchParams } from 'svelte/reactivity';
-import type { Custom_WP_REST_API_Post, WP_REST_API_Magazine, WP_REST_API_Magazines } from './models/wordpress';
+import type {
+	Custom_WP_REST_API_Post,
+	WP_REST_API_Magazine,
+	WP_REST_API_Magazine_TOC,
+	WP_REST_API_Magazines,
+} from './models/wordpress';
 import { getPosts } from './post.svelte';
 
 const MAGAZINES_URL = 'https://admin.bayciv.de/wp-json/wp/v2/magazin';
+const MAGAZINE_TOC_URL = 'https://admin.bayciv.de/wp-json/custom/v1/magazin/toc';
 const PER_PAGE = 100;
 
 export const magazineState = $state<{
 	magazines: WP_REST_API_Magazines;
+	toc: WP_REST_API_Magazine_TOC | null;
 	bySlug: Record<string, WP_REST_API_Magazine>;
 	isLoading: boolean;
 }>({
 	magazines: [],
+	toc: null,
 	bySlug: {},
 	isLoading: false,
 });
@@ -46,6 +54,28 @@ export const getMagazines = async (): Promise<WP_REST_API_Magazines> => {
 
 		magazineState.magazines = magazines;
 		return magazines;
+	} finally {
+		magazineState.isLoading = false;
+	}
+};
+
+export const getMagazineToc = async (): Promise<WP_REST_API_Magazine_TOC | null> => {
+	if (magazineState.toc) {
+		return magazineState.toc;
+	}
+
+	magazineState.isLoading = true;
+
+	const url = new SvelteURL(MAGAZINE_TOC_URL);
+
+	try {
+		const response = await fetch(url);
+		if (!response.ok) {
+			throw new Error(`Magazin-Inhaltsverzeichnis konnte nicht geladen werden (HTTP ${response.status}).`);
+		}
+		const toc: WP_REST_API_Magazine_TOC | null = await response.json();
+		magazineState.toc = toc;
+		return toc;
 	} finally {
 		magazineState.isLoading = false;
 	}

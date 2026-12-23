@@ -15,17 +15,13 @@
 <div class="w-full max-w-7xl min-w-0">
 	<h1 class="mt-6 mb-4 text-2xl font-semibold">HörGut</h1>
 
-	<Button
-		href="https://admin.bayciv.de/wp-content/uploads/2026/10/HoerGut-Register-01-15_fuer-BayCIV.pdf"
-		variant="link"
-		target="_blank"
-		rel="noopener noreferrer"
-		class="mb-4 px-0"
-	>
-		<FileText aria-hidden="true" />
-		Autoren- und Inhaltsregister (PDF)
-		<span class="sr-only"> - öffnet in einem neuen Tab</span>
-	</Button>
+	{#if data.toc}
+		<Button href={data.toc.url} variant="link" target="_blank" rel="noopener noreferrer" class="mb-4 px-0">
+			<FileText aria-hidden="true" />
+			Autoren- und Inhaltsregister (PDF)
+			<span class="sr-only"> - öffnet in einem neuen Tab</span>
+		</Button>
+	{/if}
 
 	{#if data.magazines.length > 0}
 		<ul class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
